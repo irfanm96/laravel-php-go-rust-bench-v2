@@ -1,4 +1,4 @@
-// lbench: load tests the three laravel-php-go-rust-bench applications one after another and writes a comparison report.
+// lbench: load tests the laravel-php-go-rust-bench applications one after another and writes a comparison report.
 //
 //	lbench run   --app php=https://… --app go=https://… --app rust=https://… --control https://… --token …
 //	lbench check (same flags): only the correctness check (do all apps return the same data?)
@@ -12,6 +12,7 @@ import (
 	"flag"
 	"fmt"
 	"os"
+	"slices"
 	"strings"
 	"time"
 )
@@ -38,7 +39,7 @@ Usage:
   lbench reset [flags]   only undo what earlier runs wrote
   lbench agent [flags]   on the application server: report each application's memory and CPU (lbench agent -h)
 
-Flags (also from the environment: BENCH_APPS="php=…,go=…,rust=…", BENCH_CONTROL, BENCH_TOKEN):
+Flags (also from the environment: BENCH_APPS="php=…,go=…,rust=…", BENCH_CONTROL, BENCH_TOKEN, BENCH_PAYMENTS, BENCH_AGENT):
 `)
 	flag.PrintDefaults()
 }
@@ -70,6 +71,8 @@ func main() {
 	timeout := fs.Duration("timeout", 30*time.Second, "per-request timeout (a timeout counts as an error)")
 	runs := fs.Int("runs", 1, "how often to repeat everything; each run starts with another app, and the report shows the median and the spread")
 	rate := fs.Int("rate", 0, "send this many requests per second instead of as many as possible (--concurrency is then the most at once)")
+	steady := fs.Int("steady", 200, "requests per second of the steady scenarios (fast pages next to slow requests)")
+	payments := fs.String("payments", os.Getenv("BENCH_PAYMENTS"), "address to play the payment service on, such as 10.0.0.20:9400: every app's PAYMENTS_URL")
 	agentURL := fs.String("agent", os.Getenv("BENCH_AGENT"), "URL of 'lbench agent' on the application server, to record memory and CPU")
 	seed := fs.Uint64("seed", 42, "seed for the request mix (the same seed = the same requests for every app)")
 	fs.Usage = usage
@@ -89,18 +92,25 @@ func main() {
 	cfg := Config{
 		Apps: apps, Control: strings.TrimRight(*control, "/"), Token: *token, Duration: *duration, Warmup: *warmup,
 		Concurrency: *concurrency, Out: *out, SkipReset: *skipReset, HTTP2: *http2, Timeout: *timeout, Seed: *seed,
-		Runs: max(1, *runs), Rate: max(0, *rate), Agent: *agentURL,
+		Runs: max(1, *runs), Rate: max(0, *rate), Steady: max(1, *steady), Agent: *agentURL,
 	}
 	selected, err := pickScenarios(*scenarios)
 	if err != nil {
 		fail(err)
 	}
 	cfg.Scenarios = selected
+	if *payments != "" && command != "reset" {
+		if cfg.Payments, err = startPayments(*payments); err != nil {
+			fail(err)
+		}
+	}
 
 	switch command {
 	case "run":
 		need(len(cfg.Apps) > 0, "give at least one --app name=URL")
 		need(cfg.SkipReset || (cfg.Control != "" && cfg.Token != ""), "--control and --token are needed to reset the database (or --skip-reset)")
+		need(cfg.Payments != nil || !slices.ContainsFunc(cfg.Scenarios, Scenario.needsPayments),
+			"--payments is needed for "+strings.Join(paymentScenarios(), ", ")+" (or leave them out with --scenarios)")
 		err = run(cfg)
 	case "check":
 		need(len(cfg.Apps) > 0, "give at least one --app name=URL")
@@ -115,6 +125,16 @@ func main() {
 	if err != nil {
 		fail(err)
 	}
+}
+
+func paymentScenarios() []string {
+	var out []string
+	for _, sc := range allScenarios {
+		if sc.needsPayments() {
+			out = append(out, sc.Name)
+		}
+	}
+	return out
 }
 
 func need(ok bool, message string) {

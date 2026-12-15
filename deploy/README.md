@@ -6,7 +6,7 @@ Three machines in one availability zone, all with fixed performance (not `t3`/`t
 |---|---|---|
 | Application server | nginx and all the applications | Load test server: ports 8081–8087, 9300 |
 | Database (Amazon RDS, MySQL 8.4) | The `bench` database | Application server only |
-| Load test server | `lbench` | – |
+| Load test server | `lbench`, which also plays the payment service | Application server: port 9400 |
 
 Only one application gets load at a time; the others sit idle.
 
@@ -40,6 +40,7 @@ Environment files:
   `SERVER_HOST=127.0.0.1`, `SERVER_PORT` (8003 for Go, 8004 for Rust), `DB_MAX_CONNECTIONS=50`,
   `DATABASE_URL=mysql://USER:PASSWORD@HOST:3306/bench`, and `APP_URL`: the address `lbench` uses, such as
   `http://10.0.0.10:8083`. Other hosts get a 400.
+- All three: `PAYMENTS_URL=http://10.0.0.20:9400`, the load test server's private address (`lbench run --payments`).
 
 Then:
 
@@ -48,6 +49,7 @@ cd /srv/bench/php && php artisan optimize && php artisan bench:seed      # a few
 sudo cp /srv/bench/deploy/nginx.conf /etc/nginx/conf.d/bench.conf
 sudo cp /srv/bench/deploy/systemd/*.service /etc/systemd/system/
 echo 'net.core.somaxconn = 4096' | sudo tee /etc/sysctl.d/90-bench.conf && sudo sysctl --system
+sudo sed -i 's/worker_connections .*;/worker_connections 8192;/' /etc/nginx/nginx.conf      # waiting requests add up
 sudo systemctl daemon-reload
 sudo systemctl enable --now bench-php bench-frankenphp bench-swoole bench-roadrunner bench-go bench-rust
 sudo nginx -t && sudo systemctl reload nginx
@@ -68,12 +70,14 @@ BENCH_TOKEN=… ./lbench agent --listen 10.0.0.10:9300 --unit php=bench-php.serv
 
 ## One pool or two?
 
-`bench-php-pools` is the same PHP application with its 50 workers in two pools: nginx sends the slow report to 8 of
-them, so it cannot take the other 42. It answers on port 8085:
+`bench-php-pools` is the same PHP application with its 50 workers in two pools: nginx sends the slow requests to 8 of
+them, so they cannot take the other 42. It answers on port 8085:
 
 ```sh
 sudo systemctl enable --now bench-php-pools
-./lbench run --runs 3 --scenarios mixed_slow --app php=http://10.0.0.10:8081 --app php-pools=http://10.0.0.10:8085
+./lbench run --runs 3 --scenarios steady,steady_sales_live,steady_orders_report,steady_payment,steady_outage \
+  --app php=http://10.0.0.10:8081 --app php-pools=http://10.0.0.10:8085
 ```
 
-With the agent running, also give it `--unit php-pools=bench-php-pools.service`.
+With the agent running, also give it `--unit php-pools=bench-php-pools.service`. Compare the two on the steady scenarios
+only: flat out, the slow pool simply has fewer workers.

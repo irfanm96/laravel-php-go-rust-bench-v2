@@ -26,7 +26,7 @@ queries and a PHP-FPM with 5 workers. This one is built from the feedback on it.
 | – | A fixed request rate (`--rate`), because most servers are not running flat out |
 | Requests in flight when a test ended were dropped, which hid the slowest ones | They are waited for and counted |
 
-The slow report of v1 is still there, as `sales_live`, to show what slow queries do to each setup.
+The slow report of v1 is still there, as `sales_live`, next to two other kinds of slow.
 
 ## What is in here
 
@@ -53,17 +53,24 @@ last one placed and restores the stock, so each starts from the same data.
 |---|---|---|
 | No database | `up` | Plain text: the framework and network floor |
 | | `catalog` | Builds, filters, sorts and groups 500 products in memory, answers JSON |
-| Pages | `dashboard` | Stored totals and the latest 10 orders |
+| Pages (database reads) | `dashboard` | Stored totals and the latest 10 orders |
 | | `products` | 25 products after any point in the list |
 | | `search` | Product name prefix search |
 | | `order` | One order with its customer and items |
 | | `order_html` | The same as a first visit: the full HTML page |
 | | `sales` | Revenue per day for 7–90 days, from the daily rollup |
-| API | `customer` | A customer with order count and lifetime value |
-| | `create_order` | Places an order with 1–5 items in a transaction |
+| JSON API: database read | `customer` | A customer with order count and lifetime value |
+| JSON API: database write | `create_order` | Places an order with 1–5 items in a transaction |
 | Mixed traffic | `mixed` | 30% order, 20% products, 15% customer, 10% each of search, dashboard and create_order, 5% sales |
-| Slow report | `sales_live` | The sales report without the rollup |
-| | `mixed_slow` | `mixed` with the slow report in it: do the fast pages wait behind it? |
+| Slow requests | `sales_live` | Slow **in the database**: the sales report without the rollup |
+| | `orders_report` | Slow **in the application**: reads 20,000 orders and groups them in code |
+| | `payment` | Slow **elsewhere**: waits 200 ms for another service |
+| Fast pages next to slow requests | `steady` | `mixed` at 200 requests per second: what the next ones compare to |
+| | `steady_sales_live`, `steady_orders_report`, `steady_payment` | The same, with 5% of the requests replaced by a slow one |
+| | `steady_outage` | The same, and the other service takes 5 seconds: it has a bad day |
+
+The last group answers the question that matters for most applications: what happens to the fast pages while something
+is slow? It sends a fixed number of requests per second, and reports the fast pages and the slow requests separately.
 
 ## Running it
 
@@ -72,12 +79,12 @@ Set up the servers as in [deploy/README.md](deploy/README.md). Then, on the load
 ```sh
 export BENCH_TOKEN=…                           # the PHP application's BENCH_TOKEN
 export BENCH_AGENT=http://10.0.0.10:9300       # 'lbench agent' on the application server; leave out to skip memory and CPU
+export BENCH_PAYMENTS=10.0.0.20:9400           # this server's private address: lbench plays the service the applications wait for
 export BENCH_CONTROL=http://10.0.0.10:8081
 export BENCH_APPS=php=http://10.0.0.10:8081,frankenphp=http://10.0.0.10:8082,swoole=http://10.0.0.10:8086,roadrunner=http://10.0.0.10:8087,go=http://10.0.0.10:8083,rust=http://10.0.0.10:8084
 
 ./lbench check                                 # do all applications return the same data?
-./lbench run --runs 3 --concurrency 64         # flat out (a little over 2 hours)
-./lbench run --runs 3 --rate 200 --concurrency 256 --scenarios mixed,mixed_slow   # at a steady, modest rate
+./lbench run --runs 3 --concurrency 64         # everything (a little over 3 hours)
 ```
 
 The report goes to `results/<time>/` as `report.html`, `report.md` and `results.json`. It contains no addresses or host
@@ -90,6 +97,10 @@ names. `lbench` with no arguments lists every flag.
 - **Check the load test server too.** If its CPU is close to 100%, the scenario measures `lbench`.
 - **The PHP versions have to match.** FrankenPHP brings its own PHP; the others use the server's. `lbench` reports a
   difference as a problem.
+- **The workers decide the waiting scenarios.** PHP, as set up here, keeps a worker busy while it waits: 50 workers and
+  200 ms are at most 250 payments per second. In `steady_outage`, 10 payments per second wait 5 seconds, which takes all
+  50. That is on purpose, to show the edge: half the rate leaves the fast pages alone, and more workers move the limit, at
+  the cost of memory. Laravel for Go and Laravel for Rust do not hold a worker while they wait.
 - **All applications use plain SQL, no ORM.** With Eloquent, Laravel does more work per row than shown here.
 - The frameworks for Go and Rust are new (0.3). Results say something about these versions, not about the languages'
   other frameworks.

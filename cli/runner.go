@@ -42,15 +42,23 @@ type Config struct {
 	Timeout     time.Duration
 	Seed        uint64
 	Runs        int
-	Rate        int    // requests per second to send; 0 = as fast as the clients get answers
-	Agent       string // URL of the agent on the application server, for memory and CPU
+	Rate        int       // requests per second to send; 0 = as fast as the clients get answers
+	Steady      int       // requests per second of the steady scenarios
+	Payments    *Payments // the service the payment scenarios wait for; nil = not running
+	Agent       string    // URL of the agent on the application server, for memory and CPU
 }
 
+const (
+	manyClients   = 8    // how many times the clients a ManyClient scenario gets
+	steadyClients = 2000 // the most requests a steady scenario has open at once
+)
+
 func newClient(cfg Config) *http.Client {
+	idle := max(cfg.Concurrency*manyClients, steadyClients)
 	transport := &http.Transport{
 		Proxy:               http.ProxyFromEnvironment,
-		MaxIdleConns:        cfg.Concurrency * 4,
-		MaxIdleConnsPerHost: cfg.Concurrency * 2,
+		MaxIdleConns:        idle,
+		MaxIdleConnsPerHost: idle,
 		MaxConnsPerHost:     0,
 		IdleConnTimeout:     90 * time.Second,
 		TLSHandshakeTimeout: 10 * time.Second,
@@ -223,7 +231,12 @@ func check(cfg Config, client *http.Client) ([]string, error) {
 	if v := phpVersions(cfg.Apps); len(v) > 1 {
 		problems = append(problems, "the PHP applications run different versions: "+strings.Join(v, " and "))
 	}
+	checked := 0
 	for _, req := range checkRequests {
+		if cfg.Payments == nil && strings.HasPrefix(req.Path, "/api/payments/") {
+			continue
+		}
+		checked++
 		var want any
 		for i, app := range cfg.Apps {
 			status, body, err := send(context.Background(), client, app, req)
@@ -259,9 +272,9 @@ func check(cfg Config, client *http.Client) ([]string, error) {
 		}
 	}
 	if len(problems) == 0 {
-		fmt.Printf("  check: all %d apps return the same data for %d requests\n", len(cfg.Apps), len(checkRequests))
+		fmt.Printf("  check: all %d apps return the same data for %d requests\n", len(cfg.Apps), checked)
 	} else {
-		fmt.Printf("  check: %d differences\n", len(problems))
+		fmt.Printf("  check: %d problem(s)\n", len(problems))
 		for _, p := range problems {
 			fmt.Println("   -", p)
 		}
@@ -371,99 +384,86 @@ type sample struct {
 	ok      bool
 	status  int
 	bytes   int
-	late    bool // answered after the scenario's time was up
+	late    bool   // answered after the scenario's time was up
+	slow    bool   // the slow part of a steady mix
+	problem string // why it failed
+}
+
+// clientsAndRate answers how many requests may be open at once, and how many start per second (0 = no limit).
+func clientsAndRate(cfg Config, sc Scenario) (int, int) {
+	switch {
+	case cfg.Rate > 0:
+		return cfg.Concurrency, cfg.Rate
+	case sc.Steady:
+		return max(cfg.Concurrency, steadyClients), cfg.Steady
+	case sc.ManyClient:
+		return cfg.Concurrency * manyClients, 0
+	}
+	return cfg.Concurrency, 0
+}
+
+// one sends a request and times it from since.
+func one(client *http.Client, app App, req Request, since, deadline time.Time) sample {
+	status, body, err := send(context.Background(), client, app, req)
+	now := time.Now()
+	s := sample{latency: now.Sub(since), ok: err == nil && status == req.Expect, status: status, bytes: len(body), late: now.After(deadline), slow: req.Slow}
+	if err != nil {
+		s.problem = trimError(err)
+	} else if !s.ok {
+		s.problem = fmt.Sprintf("HTTP %d", status)
+	}
+	return s
 }
 
 // load runs one scenario against one app for d with n closed-loop clients and returns every sample.
 // When the time is up no new request starts, but the ones in flight are waited for and counted: dropping them would
 // hide the slowest requests.
-func load(cfg Config, client *http.Client, app App, sc Scenario, d time.Duration, seed uint64) ([]sample, time.Duration, map[string]int) {
-	if cfg.Rate > 0 {
-		return loadAtRate(cfg, client, app, sc, d, seed)
+func load(cfg Config, client *http.Client, app App, sc Scenario, d time.Duration, seed uint64) ([]sample, time.Duration) {
+	clients, rate := clientsAndRate(cfg, sc)
+	if rate > 0 {
+		return loadAtRate(clients, rate, client, app, sc, d, seed)
 	}
-	results := make([][]sample, cfg.Concurrency)
-	errorsSeen := make([]map[string]int, cfg.Concurrency)
+	results := make([][]sample, clients)
 	var wg sync.WaitGroup
-	started := time.Now()
-	deadline := started.Add(d)
-	for w := 0; w < cfg.Concurrency; w++ {
-		wg.Add(1)
-		go func(w int) {
-			defer wg.Done()
+	deadline := time.Now().Add(d)
+	for w := range clients {
+		wg.Go(func() {
 			r := rand.New(rand.NewPCG(seed, uint64(w)))
 			local := make([]sample, 0, 4096)
-			seen := map[string]int{}
 			for time.Now().Before(deadline) {
 				req := sc.Next(r)
-				t := time.Now()
-				status, body, err := send(context.Background(), client, app, req)
-				lat := time.Since(t)
-				ok := err == nil && status == req.Expect
-				if !ok {
-					key := fmt.Sprintf("HTTP %d", status)
-					if err != nil {
-						key = trimError(err)
-					}
-					seen[key]++
-				}
-				local = append(local, sample{latency: lat, ok: ok, status: status, bytes: len(body), late: time.Now().After(deadline)})
+				local = append(local, one(client, app, req, time.Now(), deadline))
 			}
 			results[w] = local
-			errorsSeen[w] = seen
-		}(w)
+		})
 	}
 	wg.Wait()
-	var all []sample
-	errs := map[string]int{}
-	for w := range results {
-		all = append(all, results[w]...)
-		for k, v := range errorsSeen[w] {
-			errs[k] += v
-		}
-	}
-	return all, d, errs
+	return slices.Concat(results...), d
 }
 
-// loadAtRate sends cfg.Rate requests per second, whatever the answers do, like visitors who do not wait for each
-// other. Latency counts from the moment a request was due, so a server that falls behind cannot hide it.
-func loadAtRate(cfg Config, client *http.Client, app App, sc Scenario, d time.Duration, seed uint64) ([]sample, time.Duration, map[string]int) {
-	total := int(d.Seconds() * float64(cfg.Rate))
-	all := make([]sample, total)
-	errs := map[string]int{}
-	var mu sync.Mutex
+// loadAtRate sends rate requests per second, whatever the answers do, like visitors who do not wait for each other.
+// Latency counts from the moment a request was due, so a server that falls behind cannot hide it.
+func loadAtRate(clients, rate int, client *http.Client, app App, sc Scenario, d time.Duration, seed uint64) ([]sample, time.Duration) {
+	all := make([]sample, int(d.Seconds()*float64(rate)))
 	var wg sync.WaitGroup
 	var next atomic.Int64
 	started := time.Now()
 	deadline := started.Add(d)
-	for w := 0; w < cfg.Concurrency; w++ {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
+	for range min(clients, len(all)) {
+		wg.Go(func() {
 			for {
 				i := int(next.Add(1)) - 1
-				if i >= total {
+				if i >= len(all) {
 					return
 				}
-				due := started.Add(time.Duration(float64(i) / float64(cfg.Rate) * float64(time.Second)))
+				due := started.Add(time.Duration(float64(i) / float64(rate) * float64(time.Second)))
 				time.Sleep(time.Until(due))
-				req := sc.Next(rand.New(rand.NewPCG(seed, uint64(i))))
-				status, body, err := send(context.Background(), client, app, req)
-				ok := err == nil && status == req.Expect
-				if !ok {
-					key := fmt.Sprintf("HTTP %d", status)
-					if err != nil {
-						key = trimError(err)
-					}
-					mu.Lock()
-					errs[key]++
-					mu.Unlock()
-				}
-				all[i] = sample{latency: time.Since(due), ok: ok, status: status, bytes: len(body), late: time.Now().After(deadline)}
+				all[i] = one(client, app, sc.Next(rand.New(rand.NewPCG(seed, uint64(i)))), due, deadline)
 			}
-		}()
+		})
 	}
 	wg.Wait()
-	return all, d, errs
+	return all, d
 }
 
 func trimError(err error) string {
@@ -480,7 +480,16 @@ func trimError(err error) string {
 	return s
 }
 
-// Stats summarise one scenario on one app.
+// Part is the slow 5% of a steady mix.
+type Part struct {
+	Requests int     `json:"requests"`
+	Errors   int     `json:"errors"`
+	P50Ms    float64 `json:"p50_ms"`
+	P95Ms    float64 `json:"p95_ms"`
+	P99Ms    float64 `json:"p99_ms"`
+}
+
+// Stats summarise one scenario on one app. Those of a steady mix leave out its slow requests, which are in Slow.
 type Stats struct {
 	App         string         `json:"app"`
 	Scenario    string         `json:"scenario"`
@@ -501,6 +510,7 @@ type Stats struct {
 	RPSMin      float64        `json:"rps_min"`       // of all runs
 	RPSMax      float64        `json:"rps_max"`
 	Usage       *Usage         `json:"usage,omitempty"`
+	Slow        *Part          `json:"slow,omitempty"`
 }
 
 // combine answers one Stats per app and scenario: the median of its runs, with the lowest and highest throughput.
@@ -551,6 +561,14 @@ func combine(runs []Stats) []Stats {
 				c.Usage.MemoryMaxMB = max(c.Usage.MemoryMaxMB, s.Usage.MemoryMaxMB)
 			}
 		}
+		if first.Slow != nil {
+			c.Slow = &Part{P50Ms: mid(func(s Stats) float64 { return s.Slow.P50Ms }), P95Ms: mid(func(s Stats) float64 { return s.Slow.P95Ms }),
+				P99Ms: mid(func(s Stats) float64 { return s.Slow.P99Ms })}
+			for _, s := range group {
+				c.Slow.Requests += s.Slow.Requests
+				c.Slow.Errors += s.Slow.Errors
+			}
+		}
 		out = append(out, c)
 	}
 	return out
@@ -564,8 +582,23 @@ func median(v []float64) float64 {
 	return v[len(v)/2]
 }
 
-func summarise(app, scenario string, samples []sample, elapsed time.Duration, errs map[string]int) Stats {
-	s := Stats{App: app, Scenario: scenario, Requests: len(samples), ErrorKinds: errs, DurationSec: elapsed.Seconds()}
+// summariseMix summarises a steady mix: the fast pages, and the slow requests apart from them.
+func summariseMix(app, scenario string, samples []sample, elapsed time.Duration) Stats {
+	var fast, slow []sample
+	for _, x := range samples {
+		if x.slow {
+			slow = append(slow, x)
+		} else {
+			fast = append(fast, x)
+		}
+	}
+	s, part := summarise(app, scenario, fast, elapsed), summarise(app, scenario, slow, elapsed)
+	s.Slow = &Part{part.Requests, part.Errors, part.P50Ms, part.P95Ms, part.P99Ms}
+	return s
+}
+
+func summarise(app, scenario string, samples []sample, elapsed time.Duration) Stats {
+	s := Stats{App: app, Scenario: scenario, Requests: len(samples), ErrorKinds: map[string]int{}, DurationSec: elapsed.Seconds()}
 	if len(samples) == 0 {
 		return s
 	}
@@ -582,6 +615,8 @@ func summarise(app, scenario string, samples []sample, elapsed time.Duration, er
 			lat = append(lat, x.latency)
 			sum += x.latency
 			bytes += x.bytes
+		} else {
+			s.ErrorKinds[x.problem]++
 		}
 	}
 	s.Errors = len(samples) - ok
@@ -615,6 +650,7 @@ type Result struct {
 	Resets      []string           `json:"resets"`
 	RunCount    int                `json:"runs"`
 	Rate        int                `json:"rate,omitempty"`
+	Steady      int                `json:"steady_rate"`
 	Stats       []Stats            `json:"stats"` // the median of the runs
 	EachRun     []Stats            `json:"each_run"`
 	IdleMB      map[string]float64 `json:"idle_memory_mb,omitempty"`
@@ -623,7 +659,7 @@ type Result struct {
 func run(cfg Config) error {
 	client := newClient(cfg)
 	res := Result{StartedAt: time.Now(), GoOS: runtime.GOOS + "/" + runtime.GOARCH, Apps: cfg.Apps,
-		Concurrency: cfg.Concurrency, DurationSec: cfg.Duration.Seconds(), WarmupSec: cfg.Warmup.Seconds(), HTTP2: cfg.HTTP2, Seed: cfg.Seed, RunCount: cfg.Runs, Rate: cfg.Rate}
+		Concurrency: cfg.Concurrency, DurationSec: cfg.Duration.Seconds(), WarmupSec: cfg.Warmup.Seconds(), HTTP2: cfg.HTTP2, Seed: cfg.Seed, RunCount: cfg.Runs, Rate: cfg.Rate, Steady: cfg.Steady}
 	total := time.Duration(cfg.Runs*len(cfg.Apps)) * (cfg.Warmup + time.Duration(len(cfg.Scenarios))*cfg.Duration)
 	fmt.Printf("lbench: %d runs × %d apps × %d scenarios × %s at %d clients (about %s plus resets)\n",
 		cfg.Runs, len(cfg.Apps), len(cfg.Scenarios), cfg.Duration, cfg.Concurrency, total.Round(time.Second))
@@ -673,13 +709,22 @@ func run(cfg Config) error {
 			for _, sc := range cfg.Scenarios {
 				stop := watch(cfg, app.Name)
 				// Every app gets the same requests; every run gets others.
-				samples, elapsed, errs := load(cfg, client, app, sc, cfg.Duration, cfg.Seed+uint64(n))
+				cfg.Payments.setDelay(sc.Wait)
+				samples, elapsed := load(cfg, client, app, sc, cfg.Duration, cfg.Seed+uint64(n))
 				usage := stop()
-				st := summarise(app.Name, sc.Name, samples, elapsed, errs)
+				cfg.Payments.setDelay(0)
+				summary := summarise
+				if sc.Steady {
+					summary = summariseMix
+				}
+				st := summary(app.Name, sc.Name, samples, elapsed)
 				st.Run, st.RPSMin, st.RPSMax, st.Usage = n+1, st.RPS, st.RPS, usage
 				res.EachRun = append(res.EachRun, st)
-				fmt.Printf("  %-13s %8.1f req/s   p50 %7.1f ms   p95 %7.1f ms   p99 %7.1f ms   max %7.0f ms   errors %d",
+				fmt.Printf("  %-20s %8.1f req/s   p50 %7.1f ms   p95 %7.1f ms   p99 %7.1f ms   max %7.0f ms   errors %d",
 					sc.Name, st.RPS, st.P50Ms, st.P95Ms, st.P99Ms, st.MaxMs, st.Errors)
+				if st.Slow != nil {
+					fmt.Printf("   the other 5%%: p50 %.1f ms, p95 %.1f ms, errors %d", st.Slow.P50Ms, st.Slow.P95Ms, st.Slow.Errors)
+				}
 				if usage != nil {
 					fmt.Printf("   %5.0f MB   %4.1f cores   server %3.0f%%", usage.MemoryMB, usage.CPUCores, usage.ServerCPU*100)
 				}

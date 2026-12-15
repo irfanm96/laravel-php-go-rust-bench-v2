@@ -72,9 +72,17 @@ func relative(cfg Config, res Result, group, app string) float64 {
 	return math.Exp(sum / float64(n))
 }
 
+// flatOut: the scenario's result is how many requests per second the app managed.
+func flatOut(res Result, sc Scenario) bool { return res.Rate == 0 && !sc.Steady }
+
+// averaged: the group's scenarios are alike enough for one average.
+func averaged(res Result, group string) bool {
+	return res.Rate == 0 && group != groupSlow && group != groupSteady
+}
+
 // fastest answers the app that beat every other one in every run, or "" when the runs overlap (or there is only one).
 func fastest(cfg Config, res Result, scenario string) string {
-	if res.RunCount < 2 || res.Rate > 0 {
+	if res.RunCount < 2 || !flatOut(res, scenarioByName(scenario)) {
 		return ""
 	}
 	for _, app := range cfg.Apps {
@@ -99,6 +107,14 @@ func setup(res Result) string {
 		time.Duration(res.WarmupSec*float64(time.Second)), res.RunCount, map[bool]string{true: "2", false: "1.1"}[res.HTTP2])
 }
 
+func steadyNote(res Result) string {
+	rate := res.Steady
+	if res.Rate > 0 {
+		rate = res.Rate
+	}
+	return fmt.Sprintf("%d requests per second, whatever the answers do; 5%% of them are slow.", rate)
+}
+
 func number(v float64) string {
 	if v >= 1000 {
 		return fmt.Sprintf("%.0f", v)
@@ -108,13 +124,20 @@ func number(v float64) string {
 
 func markdown(cfg Config, res Result) string {
 	var b strings.Builder
-	table := func(title, note string, cell func(app App, sc Scenario, s Stats) string) {
+	any := func(Scenario) bool { return true }
+	table := func(title, note string, include func(Scenario) bool, cell func(app App, sc Scenario, s Stats) string) {
+		if !slices.ContainsFunc(cfg.Scenarios, include) {
+			return
+		}
 		fmt.Fprintf(&b, "\n## %s\n\n%s\n\n| Scenario |", title, note)
 		for _, app := range cfg.Apps {
 			fmt.Fprintf(&b, " %s |", app.Name)
 		}
 		fmt.Fprintf(&b, "\n|---|%s\n", strings.Repeat("---:|", len(cfg.Apps)))
 		for _, sc := range cfg.Scenarios {
+			if !include(sc) {
+				continue
+			}
 			fmt.Fprintf(&b, "| %s |", sc.Name)
 			for _, app := range cfg.Apps {
 				s, _ := statFor(res, app.Name, sc.Name)
@@ -137,13 +160,16 @@ func markdown(cfg Config, res Result) string {
 		}
 	}
 
-	if res.Rate == 0 {
+	if slices.ContainsFunc(groupsOf(cfg), func(g string) bool { return averaged(res, g) }) {
 		fmt.Fprintf(&b, "\n## Throughput relative to %s\n\nGeometric mean over each group's scenarios.\n\n| Group |", cfg.Apps[0].Name)
 		for _, app := range cfg.Apps {
 			fmt.Fprintf(&b, " %s |", app.Name)
 		}
 		fmt.Fprintf(&b, "\n|---|%s\n", strings.Repeat("---:|", len(cfg.Apps)))
 		for _, g := range groupsOf(cfg) {
+			if !averaged(res, g) {
+				continue
+			}
 			fmt.Fprintf(&b, "| %s |", g)
 			for _, app := range cfg.Apps {
 				fmt.Fprintf(&b, " %.2f× |", relative(cfg, res, g, app.Name))
@@ -156,7 +182,8 @@ func markdown(cfg Config, res Result) string {
 	if res.RunCount < 2 {
 		note = "One run: small differences mean nothing."
 	}
-	table("Requests per second", note, func(app App, sc Scenario, s Stats) string {
+	throughput := func(sc Scenario) bool { return !sc.Steady }
+	table("Requests per second", note, throughput, func(app App, sc Scenario, s Stats) string {
 		v := number(s.RPS)
 		if fastest(cfg, res, sc.Name) == app.Name {
 			v = "**" + v + "**"
@@ -166,15 +193,24 @@ func markdown(cfg Config, res Result) string {
 		}
 		return v
 	})
-	table("Latency", "Milliseconds, p50 / p95 / p99.", func(_ App, _ Scenario, s Stats) string {
+	latency := func(_ App, _ Scenario, s Stats) string {
 		return fmt.Sprintf("%.1f / %.1f / %.1f", s.P50Ms, s.P95Ms, s.P99Ms)
+	}
+	table("Latency", "Milliseconds, p50 / p95 / p99.", throughput, latency)
+	steady := func(sc Scenario) bool { return sc.Steady }
+	table(groupSteady, steadyNote(res)+" Latency of the **fast pages only**, in milliseconds, p50 / p95 / p99.", steady, latency)
+	table("The slow requests themselves", "The other 5%, in milliseconds, p50 / p95 / p99. In `steady` they are a fast report.", steady, func(_ App, _ Scenario, s Stats) string {
+		if s.Slow == nil {
+			return "–"
+		}
+		return fmt.Sprintf("%.1f / %.1f / %.1f", s.Slow.P50Ms, s.Slow.P95Ms, s.Slow.P99Ms)
 	})
 	if res.IdleMB != nil {
 		fmt.Fprintf(&b, "\n## Memory before any load\n\n")
 		for _, app := range cfg.Apps {
 			fmt.Fprintf(&b, "- **%s**: %.0f MB\n", app.Name, res.IdleMB[app.Name])
 		}
-		table("Memory and CPU", "Memory in MB, average (highest) / CPU cores the app used / CPU of the whole server.", func(_ App, _ Scenario, s Stats) string {
+		table("Memory and CPU", "Memory in MB, average (highest) / CPU cores the app used / CPU of the whole server.", any, func(_ App, _ Scenario, s Stats) string {
 			if s.Usage == nil {
 				return "–"
 			}
@@ -188,6 +224,10 @@ func markdown(cfg Config, res Result) string {
 		if s.Errors > 0 {
 			failed = true
 			fmt.Fprintf(&b, "- %s / %s: %d of %d (%.2f%%) %v\n", s.App, s.Scenario, s.Errors, s.Requests, s.ErrorRate*100, s.ErrorKinds)
+		}
+		if s.Slow != nil && s.Slow.Errors > 0 {
+			failed = true
+			fmt.Fprintf(&b, "- %s / %s, the slow requests: %d of %d\n", s.App, s.Scenario, s.Slow.Errors, s.Slow.Requests)
 		}
 	}
 	if !failed {
@@ -208,17 +248,22 @@ type bar struct {
 	Best  bool
 }
 
+type panel struct {
+	Title, Note string
+	Bars        []bar
+}
+
 type row struct {
 	Scenario    string
 	Description string
-	RPS         []bar
-	P95         []bar
+	Left, Right panel
 	Stats       []Stats
 }
 
 type section struct {
 	Name     string
 	Relative []bar
+	Note     string
 	Rows     []row
 }
 
@@ -254,7 +299,10 @@ func view(cfg Config, res Result) map[string]any {
 	var sections []section
 	for _, g := range groupsOf(cfg) {
 		s := section{Name: g}
-		if res.Rate == 0 {
+		if g == groupSteady {
+			s.Note = steadyNote(res)
+		}
+		if averaged(res, g) {
 			s.Relative = bars(cfg, func(app App) (float64, string, bool) {
 				v := relative(cfg, res, g, app.Name)
 				return v, fmt.Sprintf("%.2f×", v), false
@@ -265,14 +313,25 @@ func view(cfg Config, res Result) map[string]any {
 				continue
 			}
 			r := row{Scenario: sc.Name, Description: sc.Description}
-			r.RPS = bars(cfg, func(app App) (float64, string, bool) {
+			r.Left = panel{"Requests per second", "higher is better", bars(cfg, func(app App) (float64, string, bool) {
 				st, _ := statFor(res, app.Name, sc.Name)
 				return st.RPS, number(st.RPS) + " req/s", fastest(cfg, res, sc.Name) == app.Name
-			})
-			r.P95 = bars(cfg, func(app App) (float64, string, bool) {
+			})}
+			p95 := bars(cfg, func(app App) (float64, string, bool) {
 				st, _ := statFor(res, app.Name, sc.Name)
 				return st.P95Ms, fmt.Sprintf("%.1f ms", st.P95Ms), false
 			})
+			r.Right = panel{"p95 latency", "lower is better", p95}
+			if sc.Steady {
+				r.Left = panel{"Fast pages, p95 latency", "lower is better", p95}
+				r.Right = panel{"The other 5%, p95 latency", "lower is better", bars(cfg, func(app App) (float64, string, bool) {
+					st, _ := statFor(res, app.Name, sc.Name)
+					if st.Slow == nil {
+						return 0, "–", false
+					}
+					return st.Slow.P95Ms, fmt.Sprintf("%.1f ms", st.Slow.P95Ms), false
+				})}
+			}
 			for _, app := range cfg.Apps {
 				st, _ := statFor(res, app.Name, sc.Name)
 				r.Stats = append(r.Stats, st)
@@ -317,10 +376,11 @@ th:first-child,td:first-child{text-align:left}.warn{background:#fef3c7;border-ra
 <p class="muted">{{if gt .Res.RunCount 1}}Numbers are the median of {{.Res.RunCount}} runs. Bold: faster than every other app in every run; no bold means too close to call.{{else}}One run: small differences mean nothing.{{end}}</p>
 {{if .Idle}}<h2>Memory before any load</h2><div class="card">{{template "bars" .Idle}}</div>{{end}}
 {{range .Sections}}<h2>{{.Name}}</h2>
+{{if .Note}}<p class="muted">{{.Note}} The table counts the fast pages only.</p>{{end}}
 {{if .Relative}}<div class="card"><h3>Throughput relative to {{$.Base}}</h3>{{template "bars" .Relative}}</div>{{end}}
 {{range .Rows}}<div class="card"><h3>{{.Scenario}}</h3><p class="muted">{{.Description}}</p>
-<div class="grid"><div><strong>Requests per second</strong> <span class="muted">higher is better</span>{{template "bars" .RPS}}</div>
-<div><strong>p95 latency</strong> <span class="muted">lower is better</span>{{template "bars" .P95}}</div></div>
+<div class="grid"><div><strong>{{.Left.Title}}</strong> <span class="muted">{{.Left.Note}}</span>{{template "bars" .Left.Bars}}</div>
+<div><strong>{{.Right.Title}}</strong> <span class="muted">{{.Right.Note}}</span>{{template "bars" .Right.Bars}}</div></div>
 <table><tr><th>app</th><th>requests</th><th>errors</th><th>req/s</th><th>lowest–highest</th><th>p50</th><th>p95</th><th>p99</th><th>max</th>{{if $.Idle}}<th>memory</th><th>app CPU cores</th><th>server CPU</th>{{end}}</tr>
 {{range .Stats}}<tr><td>{{.App}}</td><td>{{.Requests}}</td><td>{{.Errors}}</td><td>{{f1 .RPS}}</td><td>{{f1 .RPSMin}}–{{f1 .RPSMax}}</td><td>{{f1 .P50Ms}}</td><td>{{f1 .P95Ms}}</td><td>{{f1 .P99Ms}}</td><td>{{f1 .MaxMs}}</td>{{if $.Idle}}{{if .Usage}}<td>{{f0 .Usage.MemoryMB}} MB</td><td>{{f2 .Usage.CPUCores}}</td><td>{{percent .Usage.ServerCPU}}</td>{{else}}<td>–</td><td>–</td><td>–</td>{{end}}{{end}}</tr>{{end}}
 </table></div>{{end}}{{end}}

@@ -6,5 +6,7 @@ use crate::http::handlers::api;
 pub fn routes(route: &mut Router) {
     route.get("/catalog", api::catalog::show);
     route.get("/customers/{customer}", api::customers::show);
+    route.get("/reports/orders", api::reports::orders);
+    route.get("/payments/{payment}", api::payments::show);
     route.post("/orders", api::orders::store);
 }

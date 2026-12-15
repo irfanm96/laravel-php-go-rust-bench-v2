@@ -3,16 +3,35 @@
 namespace App\Http\Controllers;
 
 use App\Bench\Catalog;
+use App\Bench\OrdersReport;
 use App\Bench\Sql;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
 
 class ApiController extends Controller
 {
     public function catalog(Request $request): JsonResponse
     {
         return response()->json(Catalog::page(min(100, max(1, (int) $request->query('page', 1)))));
+    }
+
+    public function ordersReport(Request $request): JsonResponse
+    {
+        return response()->json(OrdersReport::page(min(50, max(1, (int) $request->query('page', 1)))));
+    }
+
+    /** Waits for another service, which takes its time (SPEC.md). */
+    public function payment(int $id): JsonResponse
+    {
+        $payment = Http::get(config('services.payments.url')."/payments/{$id}")->throw()->json();
+
+        return response()->json([
+            'order_id' => $id,
+            'status' => $payment['status'],
+            'amount_cents' => $payment['amount_cents'],
+        ]);
     }
 
     public function customer(int $id): JsonResponse

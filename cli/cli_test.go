@@ -67,9 +67,54 @@ func TestFixedRateCountsFromWhenARequestWasDue(t *testing.T) {
 	}))
 	defer server.Close()
 	sc := Scenario{Next: func(*rand.Rand) Request { return Request{Method: "GET", Path: "/", Expect: 200} }}
-	samples, d, errs := load(Config{Rate: 100, Concurrency: 1}, server.Client(), App{URL: server.URL}, sc, time.Second, 1)
-	st := summarise("x", "x", samples, d, errs)
+	samples, d := load(Config{Rate: 100, Concurrency: 1}, server.Client(), App{URL: server.URL}, sc, time.Second, 1)
+	st := summarise("x", "x", samples, d)
 	if st.Requests != 100 || st.Errors != 0 || st.P90Ms < 150 || st.P50Ms > 50 {
 		t.Fatalf("%+v", st)
+	}
+}
+
+// Fast pages must not inherit the latency of the slow requests next to them.
+func TestSteadyMixCountsSlowRequestsApart(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(_ http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/slow" {
+			time.Sleep(100 * time.Millisecond)
+		}
+	}))
+	defer server.Close()
+	sc := Scenario{Steady: true, Next: func(r *rand.Rand) Request {
+		if r.IntN(10) == 0 {
+			return Request{Method: "GET", Path: "/slow", Expect: 200, Slow: true}
+		}
+		return Request{Method: "GET", Path: "/", Expect: 200}
+	}}
+	samples, d := load(Config{Steady: 200, Concurrency: 1}, server.Client(), App{URL: server.URL}, sc, time.Second, 1)
+	st := summariseMix("x", "x", samples, d)
+	if st.Requests+st.Slow.Requests != 200 || st.Slow.Requests == 0 || st.Slow.P50Ms < 100 || st.P95Ms > 50 {
+		t.Fatalf("%+v %+v", st, st.Slow)
+	}
+}
+
+func TestPaymentServiceWaitsAndLetsGo(t *testing.T) {
+	p := &Payments{changed: make(chan struct{})}
+	server := httptest.NewServer(p)
+	defer server.Close()
+	ask := func() time.Duration {
+		started := time.Now()
+		resp, err := http.Get(server.URL + "/payments/7")
+		if err != nil || resp.StatusCode != 200 {
+			t.Fatalf("%v %v", resp, err)
+		}
+		resp.Body.Close()
+		return time.Since(started)
+	}
+	p.setDelay(100 * time.Millisecond)
+	if took := ask(); took < 100*time.Millisecond || took > time.Second {
+		t.Fatalf("took %s", took)
+	}
+	p.setDelay(time.Minute)
+	time.AfterFunc(50*time.Millisecond, func() { p.setDelay(0) })
+	if took := ask(); took > 5*time.Second {
+		t.Fatalf("an open request kept waiting: %s", took)
 	}
 }

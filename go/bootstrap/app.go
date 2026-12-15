@@ -55,6 +55,8 @@ func configure(cfg *config.Config, env *config.Env) {
 	// At most 20 pooled connections (SPEC.md), unless DB_MAX_CONNECTIONS says otherwise.
 	cfg.Database.MaxConnections = env.Int("DB_MAX_CONNECTIONS", 20)
 
+	bench.PaymentsURL = env.String("PAYMENTS_URL", "http://127.0.0.1:9400")
+
 	// One round trip per query instead of prepare + execute + close.
 	if u, err := url.Parse(cfg.Database.URL); err == nil && cfg.Database.URL != "" {
 		q := u.Query()

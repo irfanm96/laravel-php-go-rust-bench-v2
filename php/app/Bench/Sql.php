@@ -47,6 +47,12 @@ final class Sql
         GROUP BY day
         ORDER BY day";
 
+    /** The orders the application groups itself. */
+    public const ORDERS_RANGE = "SELECT o.customer_id, o.status, o.total_cents,
+            DATE_FORMAT(o.created_at, '%Y-%m-%d %H:%i:%s') AS created_at
+        FROM orders o
+        WHERE o.id > ? AND o.id <= ?";
+
     public const CUSTOMER = 'SELECT c.id, c.name, c.email, c.city, COUNT(o.id) AS orders_count,
             CAST(COALESCE(SUM(o.total_cents), 0) AS SIGNED) AS lifetime_cents
         FROM customers c LEFT JOIN orders o ON o.customer_id = c.id

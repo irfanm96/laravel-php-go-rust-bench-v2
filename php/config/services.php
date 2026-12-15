@@ -2,6 +2,11 @@
 
 return [
 
+    // The other service GET /api/payments/{id} waits for: the load tester plays it (lbench --payments).
+    'payments' => [
+        'url' => env('PAYMENTS_URL', 'http://127.0.0.1:9400'),
+    ],
+
     /*
     |--------------------------------------------------------------------------
     | Third Party Services

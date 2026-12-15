@@ -17,6 +17,9 @@ type App struct {
 // Info describes this application.
 var Info = App{Name: "go", Framework: "Laravel for Go " + laravel.Version}
 
+// PaymentsURL is the service GET /api/payments/{id} waits for. Set at startup from PAYMENTS_URL.
+var PaymentsURL string
+
 // QueryInt reads an integer query parameter the way the PHP reference app does
 // ((int) of the trimmed value): a missing or blank value is fallback, and
 // otherwise the leading integer counts ("7abc" is 7, "abc" is 0).

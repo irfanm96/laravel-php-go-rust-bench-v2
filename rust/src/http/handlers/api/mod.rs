@@ -1,6 +1,8 @@
 pub mod catalog;
 pub mod customers;
 pub mod orders;
+pub mod payments;
+pub mod reports;
 
 use laravel::prelude::*;
 use serde::Serialize;

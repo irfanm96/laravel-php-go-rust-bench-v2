@@ -92,6 +92,22 @@ of the seeded data, keeps those with a stock of at least 200, sorts them by pric
 ```
 `value_cents` is Σ price × stock; `categories` is sorted by name.
 
+### `GET /api/reports/orders?page=N`
+Slow on purpose, in the application. `page` 1–50, default 1 (clamped). Reads the 20,000 orders with ids
+`(page - 1) * 20000 + 1` to `page * 20000` in one query and groups them **in code**, not in SQL.
+```json
+{"page": 1, "orders": 20000, "revenue_cents": 123,
+ "statuses": [{"status": "paid", "orders": 1, "revenue_cents": 123}],
+ "months": [{"month": "2026-01", "orders": 1, "revenue_cents": 123}],
+ "customers": [{"customer_id": 1, "orders": 1, "revenue_cents": 123}]}
+```
+`statuses` and `months` are sorted by name; `customers` is the 10 with the most revenue, then the lowest id.
+
+### `GET /api/payments/{id}`
+Waits for another service. No database. Calls `GET {PAYMENTS_URL}/payments/{id}` with the framework's own HTTP client and
+its default settings; that answers `{"id": 1, "status": "paid", "amount_cents": 123}` after a while. `lbench` plays the
+service and decides how long it takes. Answers `{"order_id": 1, "status": "paid", "amount_cents": 123}`.
+
 ### `GET /api/customers/{id}`
 ```json
 {"id": 1, "name": "…", "email": "…", "city": "…", "orders_count": 5, "lifetime_cents": 99999}
