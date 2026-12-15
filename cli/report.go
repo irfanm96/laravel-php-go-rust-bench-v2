@@ -115,6 +115,19 @@ func steadyNote(res Result) string {
 	return fmt.Sprintf("%d requests per second, whatever the answers do; 5%% of them are slow.", rate)
 }
 
+const loadLimit = 0.85
+
+// loadLimited lists the results where the load test server was nearly out of CPU: there, the application can do more.
+func loadLimited(res Result) []string {
+	var out []string
+	for _, s := range res.Stats {
+		if s.LoadCPU >= loadLimit {
+			out = append(out, fmt.Sprintf("%s, %s (%.0f%% CPU)", s.Scenario, s.App, s.LoadCPU*100))
+		}
+	}
+	return out
+}
+
 func number(v float64) string {
 	if v >= 1000 {
 		return fmt.Sprintf("%.0f", v)
@@ -158,6 +171,10 @@ func markdown(cfg Config, res Result) string {
 		for _, p := range res.Check {
 			fmt.Fprintf(&b, "- %s\n", p)
 		}
+	}
+
+	if limited := loadLimited(res); len(limited) > 0 {
+		fmt.Fprintf(&b, "\n**The load test server was nearly out of CPU** in these, so the application may be faster than shown:\n\n- %s\n", strings.Join(limited, "\n- "))
 	}
 
 	if slices.ContainsFunc(groupsOf(cfg), func(g string) bool { return averaged(res, g) }) {
@@ -346,7 +363,7 @@ func view(cfg Config, res Result) map[string]any {
 			return res.IdleMB[app.Name], fmt.Sprintf("%.0f MB", res.IdleMB[app.Name]), false
 		})
 	}
-	return map[string]any{"Res": res, "Setup": setup(res), "Sections": sections, "Base": cfg.Apps[0].Name, "Idle": idle}
+	return map[string]any{"Res": res, "Setup": setup(res), "Sections": sections, "Base": cfg.Apps[0].Name, "Idle": idle, "Limited": loadLimited(res)}
 }
 
 var reportPage = template.Must(template.New("report").Funcs(template.FuncMap{
@@ -373,6 +390,7 @@ th:first-child,td:first-child{text-align:left}.warn{background:#fef3c7;border-ra
 <ul>{{range .Res.Apps}}<li><strong>{{.Name}}</strong>: {{.Framework}}</li>{{end}}</ul>
 {{if .Res.Check}}<div class="warn"><strong>Correctness check: {{len .Res.Check}} problems</strong> (the results may not be comparable)<ul>{{range .Res.Check}}<li>{{.}}</li>{{end}}</ul></div>
 {{else}}<p>Correctness check: every app returned the same data.</p>{{end}}
+{{if .Limited}}<div class="warn"><strong>The load test server was nearly out of CPU</strong> in these, so the application may be faster than shown<ul>{{range .Limited}}<li>{{.}}</li>{{end}}</ul></div>{{end}}
 <p class="muted">{{if gt .Res.RunCount 1}}Numbers are the median of {{.Res.RunCount}} runs. Bold: faster than every other app in every run; no bold means too close to call.{{else}}One run: small differences mean nothing.{{end}}</p>
 {{if .Idle}}<h2>Memory before any load</h2><div class="card">{{template "bars" .Idle}}</div>{{end}}
 {{range .Sections}}<h2>{{.Name}}</h2>

@@ -1,11 +1,10 @@
 [Unit]
-Description=Benchmark: memory and CPU of each application, for lbench
+Description=Benchmark: memory and CPU of each application, and which of them run
 After=network-online.target
 
 [Service]
-User=bench
 EnvironmentFile=/etc/bench/agent.env
-ExecStart=/srv/bench/cli/lbench agent --listen ${APP_IP}:9300 --unit php=bench-php.service \
+ExecStart=/usr/bin/python3 -I /srv/bench/deploy/agent.py --listen ${APP_IP}:9300 --unit php=bench-php.service \
   --unit php-pools=bench-php-pools.service --unit frankenphp=bench-frankenphp.service --unit swoole=bench-swoole.service \
   --unit roadrunner=bench-roadrunner.service --unit go=bench-go.service --unit rust=bench-rust.service
 Restart=on-failure

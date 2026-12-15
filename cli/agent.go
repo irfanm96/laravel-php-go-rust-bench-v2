@@ -1,24 +1,20 @@
 package main
 
 import (
-	"bufio"
 	"context"
-	"crypto/subtle"
 	"encoding/json"
-	"errors"
-	"flag"
 	"fmt"
 	"net/http"
+	"net/url"
 	"os"
-	"path/filepath"
 	"strconv"
 	"strings"
 	"sync"
 	"time"
 )
 
-// The agent runs on the application server and answers what each application uses right now, from its systemd unit's
-// cgroup, so every worker process of an application counts and shared memory counts once.
+// The agent (deploy/agent.py) runs on the application server. It answers what each application uses right now, and can
+// run them one at a time.
 
 // Reading is one answer of the agent. The CPU values are counters: the difference of two readings is the usage.
 type Reading struct {
@@ -32,115 +28,63 @@ type AppReading struct {
 	CPUMicros   uint64 `json:"cpu_usec"`
 }
 
-type unitFlag map[string]string
-
-func (u unitFlag) String() string { return fmt.Sprint(map[string]string(u)) }
-
-func (u unitFlag) Set(v string) error {
-	name, unit, ok := strings.Cut(v, "=")
-	if !ok || name == "" || unit == "" {
-		return errors.New("use name=unit (for example go=bench-go.service)")
+// prepare leaves only this application running, when they run one at a time, and waits until it answers.
+func prepare(cfg Config, client *http.Client, app App) error {
+	if !cfg.Solo {
+		return nil
 	}
-	u[name] = unit
+	client.CloseIdleConnections()
+	if err := tellAgent(cfg, "/only?app="+url.QueryEscape(app.Name)); err != nil {
+		return err
+	}
+	status, err := 0, error(nil)
+	for deadline := time.Now().Add(cfg.StartWait); time.Now().Before(deadline); time.Sleep(500 * time.Millisecond) {
+		if status, _, err = send(context.Background(), client, app, get("/up")); err == nil && status == 200 {
+			return nil
+		}
+	}
+	return fmt.Errorf("%s did not start: GET /up answered %d %v", app.Name, status, err)
+}
+
+func tellAgent(cfg Config, action string) error {
+	req, err := http.NewRequest(http.MethodPost, strings.TrimRight(cfg.Agent, "/")+action, nil)
+	if err != nil {
+		return err
+	}
+	req.Header.Set("X-Bench-Token", cfg.Token)
+	resp, err := (&http.Client{Timeout: 3 * time.Minute}).Do(req)
+	if err != nil {
+		return fmt.Errorf("agent: %w", err)
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != 200 {
+		var answer struct {
+			Message string `json:"message"`
+		}
+		_ = json.NewDecoder(resp.Body).Decode(&answer)
+		return fmt.Errorf("agent: %s answered %d: %s", action, resp.StatusCode, answer.Message)
+	}
 	return nil
 }
 
-func agent(args []string) error {
-	fs := flag.NewFlagSet("agent", flag.ExitOnError)
-	units := unitFlag{}
-	fs.Var(units, "unit", "an application and its systemd unit, name=unit (repeat)")
-	listen := fs.String("listen", "127.0.0.1:9300", "address to answer on: the server's private address")
-	token := fs.String("token", os.Getenv("BENCH_TOKEN"), "the token the load tester sends")
-	if err := fs.Parse(args); err != nil {
-		return err
-	}
-	if len(units) == 0 || *token == "" {
-		return errors.New("agent: give --token and at least one --unit name=unit")
-	}
-	groups := map[string]string{}
-	for name, unit := range units {
-		groups[name] = cgroupOf(unit)
-		fmt.Printf("%s: %s\n", name, groups[name])
-	}
-	if _, err := read("/proc/stat", groups); err != nil {
-		return err
-	}
-	fmt.Printf("agent: answering on http://%s\n", *listen)
-	return http.ListenAndServe(*listen, agentHandler("/proc/stat", groups, *token))
-}
-
-func agentHandler(stat string, groups map[string]string, token string) http.Handler {
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if subtle.ConstantTimeCompare([]byte(r.Header.Get("X-Bench-Token")), []byte(token)) != 1 {
-			http.NotFound(w, r)
-			return
-		}
-		reading, err := read(stat, groups)
-		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
-			return
-		}
-		w.Header().Set("Content-Type", "application/json")
-		_ = json.NewEncoder(w).Encode(reading)
-	})
-}
-
-// cgroupOf answers where systemd keeps a service's control group; it is there while the service runs.
-func cgroupOf(unit string) string {
-	if strings.HasPrefix(unit, "/") {
-		return unit
-	}
-	return filepath.Join("/sys/fs/cgroup/system.slice", unit)
-}
-
-// read leaves out the applications that are not running.
-func read(stat string, groups map[string]string) (Reading, error) {
-	out := Reading{Apps: map[string]AppReading{}}
-	raw, err := os.ReadFile(stat)
+// ownCPU answers the busy and total CPU time of the machine lbench runs on; zeros where that is not known (macOS).
+func ownCPU() (busy, all uint64) {
+	raw, err := os.ReadFile("/proc/stat")
 	if err != nil {
-		return out, err
+		return 0, 0
 	}
 	line, _, _ := strings.Cut(string(raw), "\n")
-	// cpu user nice system idle iowait irq softirq steal (guest time is already part of user)
-	fields := strings.Fields(line)
-	for i := 1; i < len(fields) && i <= 8; i++ {
-		n, _ := strconv.ParseUint(fields[i], 10, 64)
-		out.All += n
-		if i != 4 && i != 5 {
-			out.Busy += n
-		}
-	}
-	for name, dir := range groups {
-		memory, err := keys(filepath.Join(dir, "memory.stat"))
-		if errors.Is(err, os.ErrNotExist) {
+	for i, field := range strings.Fields(line) {
+		if i == 0 || i > 8 {
 			continue
 		}
-		if err != nil {
-			return out, err
-		}
-		cpu, err := keys(filepath.Join(dir, "cpu.stat"))
-		if err != nil {
-			return out, err
-		}
-		out.Apps[name] = AppReading{MemoryBytes: memory["anon"] + memory["shmem"], CPUMicros: cpu["usage_usec"]}
-	}
-	return out, nil
-}
-
-// keys reads a "name value" file.
-func keys(path string) (map[string]uint64, error) {
-	f, err := os.Open(path)
-	if err != nil {
-		return nil, err
-	}
-	defer f.Close()
-	out := map[string]uint64{}
-	for s := bufio.NewScanner(f); s.Scan(); {
-		if name, value, ok := strings.Cut(s.Text(), " "); ok {
-			out[name], _ = strconv.ParseUint(value, 10, 64)
+		n, _ := strconv.ParseUint(field, 10, 64)
+		all += n
+		if i != 4 && i != 5 { // idle, iowait
+			busy += n
 		}
 	}
-	return out, nil
+	return busy, all
 }
 
 // Usage is what an application used during one scenario.

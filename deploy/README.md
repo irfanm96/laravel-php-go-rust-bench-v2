@@ -9,7 +9,8 @@ Three machines in one availability zone, all with fixed performance (not `t3`/`t
 | Load test server | `lbench`, which also plays the payment service | Application server: port 9400 |
 
 Only one application gets load at a time; the others sit idle, but keep their memory. Give the application server 16 GB
-(2 CPUs are enough): after `orders_report`, the PHP setups with 50 workers each hold over 5 GB together.
+(2 CPUs are enough): after `orders_report`, the PHP setups with 50 workers each hold over 5 GB together. On a smaller server, run `lbench`
+with `--one-at-a-time`: it stops the applications that are not being tested.
 
 ## Database
 
@@ -44,7 +45,7 @@ What it sets up:
 - Go, Node.js, Composer and RoadRunner in fixed versions, checked against their checksums (`lib.sh`).
 - One systemd service per application, all running as the user `bench`, behind nginx. Swoole is loaded in its own service
   only.
-- `lbench agent` on port 9300, which reports each application's memory and CPU. It reads them from the services' control
+- `agent.py` on port 9300, which reports each application's memory and CPU. It reads them from the services' control
   groups, so all of an application's processes count, and shared memory counts once.
 - Its answers, the token and the application key are in `/etc/bench/setup.env`, readable by root only. Delete that file to
   be asked again.

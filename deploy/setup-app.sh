@@ -118,9 +118,6 @@ say "Building the Go application"
 (cd go && as_bench npm ci --no-audit --no-fund && as_bench npm run build && as_bench go build -trimpath -buildvcs=false -o app .)
 say "Building the Rust application (the slow one: 5 to 10 minutes)"
 (cd rust && as_bench npm ci --no-audit --no-fund && as_bench npm run build && as_bench cargo build --release --locked)
-say "Building lbench"
-(cd cli && as_bench go build -trimpath -buildvcs=false -o lbench .)
-
 # ----------------------------------------------------------------------------------------------------------- services
 say "Services"
 printf 'net.core.somaxconn = 4096\nnet.ipv4.tcp_max_syn_backlog = 4096\nnet.ipv4.ip_local_port_range = 10240 65535\n' > /etc/sysctl.d/90-bench.conf

@@ -8,6 +8,7 @@
 package main
 
 import (
+	"crypto/x509"
 	"errors"
 	"flag"
 	"fmt"
@@ -37,7 +38,6 @@ Usage:
   lbench run   [flags]   reset → check → warm up → every scenario, for each app in turn; writes a report
   lbench check [flags]   only check that all apps answer the same data
   lbench reset [flags]   only undo what earlier runs wrote
-  lbench agent [flags]   on the application server: report each application's memory and CPU (lbench agent -h)
 
 Flags (also from the environment: BENCH_APPS="php=…,go=…,rust=…", BENCH_CONTROL, BENCH_TOKEN, BENCH_PAYMENTS, BENCH_AGENT):
 `)
@@ -50,12 +50,6 @@ func main() {
 		os.Exit(2)
 	}
 	command := os.Args[1]
-	if command == "agent" {
-		if err := agent(os.Args[2:]); err != nil {
-			fail(err)
-		}
-		return
-	}
 	fs := flag.NewFlagSet(command, flag.ExitOnError)
 	var apps appFlag
 	fs.Var(&apps, "app", "an application to test, name=URL (repeat; order = run order)")
@@ -73,7 +67,10 @@ func main() {
 	rate := fs.Int("rate", 0, "send this many requests per second instead of as many as possible (--concurrency is then the most at once)")
 	steady := fs.Int("steady", 200, "requests per second of the steady scenarios (fast pages next to slow requests)")
 	payments := fs.String("payments", os.Getenv("BENCH_PAYMENTS"), "address to play the payment service on, such as 10.0.0.20:9400: every app's PAYMENTS_URL")
-	agentURL := fs.String("agent", os.Getenv("BENCH_AGENT"), "URL of 'lbench agent' on the application server, to record memory and CPU")
+	agentURL := fs.String("agent", os.Getenv("BENCH_AGENT"), "URL of deploy/agent.py on the application server, to record memory and CPU")
+	solo := fs.Bool("one-at-a-time", false, "run only the application under test; the agent stops the others (for a server too small for all of them)")
+	connect := fs.String("connect", os.Getenv("BENCH_CONNECT"), "connect to this address whatever the host names in the URLs resolve to, such as the server's private one")
+	ca := fs.String("ca", os.Getenv("BENCH_CA"), "file with certificate authorities to trust besides the system's")
 	seed := fs.Uint64("seed", 42, "seed for the request mix (the same seed = the same requests for every app)")
 	fs.Usage = usage
 	if err := fs.Parse(os.Args[2:]); err != nil {
@@ -94,6 +91,18 @@ func main() {
 		Concurrency: *concurrency, Out: *out, SkipReset: *skipReset, HTTP2: *http2, Timeout: *timeout, Seed: *seed,
 		Runs: max(1, *runs), Rate: max(0, *rate), Steady: max(1, *steady), Agent: *agentURL,
 	}
+	cfg.Solo, cfg.Connect, cfg.StartWait = *solo, *connect, time.Minute
+	if *ca != "" {
+		pem, err := os.ReadFile(*ca)
+		if err != nil {
+			fail(err)
+		}
+		if cfg.Roots, err = x509.SystemCertPool(); err != nil {
+			fail(err)
+		}
+		need(cfg.Roots.AppendCertsFromPEM(pem), "--ca: no certificate in "+*ca)
+	}
+	need(!cfg.Solo || cfg.Agent != "" && cfg.Token != "", "--one-at-a-time needs --agent and --token")
 	selected, err := pickScenarios(*scenarios)
 	if err != nil {
 		fail(err)

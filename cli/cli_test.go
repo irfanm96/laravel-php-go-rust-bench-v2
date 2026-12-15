@@ -1,46 +1,32 @@
 package main
 
 import (
+	"context"
+	"crypto/x509"
+	"fmt"
+	"math"
 	"math/rand/v2"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 )
 
-func write(t *testing.T, path, text string) {
-	t.Helper()
-	if err := os.WriteFile(path, []byte(text), 0o644); err != nil {
-		t.Fatal(err)
-	}
-}
-
-func TestAgentReportsUsage(t *testing.T) {
-	dir := t.TempDir()
-	stat := filepath.Join(dir, "stat")
-	write(t, stat, "cpu  100 0 50 800 50 0 0 0 0 0\ncpu0 1 2 3\n")
-	write(t, filepath.Join(dir, "memory.stat"), "anon 104857600\nfile 999999999\nshmem 20971520\n")
-	write(t, filepath.Join(dir, "cpu.stat"), "usage_usec 1000000\nuser_usec 1\n")
-	server := httptest.NewServer(agentHandler(stat, map[string]string{"php": dir}, "secret"))
+func TestUsageComparesReadingsOfTheAgent(t *testing.T) {
+	var reads atomic.Uint64
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		n := reads.Add(1) // 80% of the server is busy, and the application uses 100 MB
+		fmt.Fprintf(w, `{"apps":{"go":{"memory_bytes":%d,"cpu_usec":%d}},"cpu_busy":%d,"cpu_total":%d}`, 100<<20, n*1000, n*80, n*100)
+	}))
 	defer server.Close()
-
-	if _, err := fetchReading(Config{Agent: server.URL, Token: "wrong"}, server.Client()); err == nil {
-		t.Fatal("a wrong token was accepted")
-	}
-	cfg := Config{Agent: server.URL, Token: "secret"}
-	r, err := fetchReading(cfg, server.Client())
-	if err != nil || r.Apps["php"].MemoryBytes != 120<<20 || r.Busy != 150 || r.All != 1000 {
-		t.Fatalf("reading %+v, %v", r, err)
-	}
-
-	stop := watch(cfg, "php")
-	time.Sleep(200 * time.Millisecond)
-	write(t, stat, "cpu  160 0 70 820 50 0 0 0 0 0\n")
-	write(t, filepath.Join(dir, "cpu.stat"), "usage_usec 1400000\n")
-	u := stop()
-	if u == nil || u.MemoryMB != 120 || u.ServerCPU != 0.8 || u.CPUCores < 1 || u.CPUCores > 2.1 {
+	stop := watch(Config{Agent: server.URL}, "go")
+	time.Sleep(50 * time.Millisecond)
+	if u := stop(); u == nil || u.MemoryMB != 100 || math.Abs(u.ServerCPU-0.8) > 0.001 || u.CPUCores <= 0 {
 		t.Fatalf("usage %+v", u)
 	}
 }
@@ -116,5 +102,62 @@ func TestPaymentServiceWaitsAndLetsGo(t *testing.T) {
 	time.AfterFunc(50*time.Millisecond, func() { p.setDelay(0) })
 	if took := ask(); took > 5*time.Second {
 		t.Fatalf("an open request kept waiting: %s", took)
+	}
+}
+
+func TestOneAtATimeStartsTheAppAndWaitsForIt(t *testing.T) {
+	running, asked := "", 0
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch {
+		case r.URL.Path == "/only" && r.Method == http.MethodPost && r.Header.Get("X-Bench-Token") == "secret":
+			running = r.URL.Query().Get("app")
+		case r.URL.Path == "/up" && running == "go":
+			if asked++; asked < 2 {
+				w.WriteHeader(http.StatusBadGateway) // still starting
+			}
+		default:
+			w.WriteHeader(http.StatusNotFound)
+		}
+	}))
+	defer server.Close()
+	cfg := Config{Solo: true, Agent: server.URL, Token: "secret", StartWait: 3 * time.Second, Timeout: time.Second}
+	if err := prepare(cfg, newClient(cfg), App{Name: "go", URL: server.URL}); err != nil || asked != 2 {
+		t.Fatalf("go: %v after %d tries", err, asked)
+	}
+	cfg.StartWait = time.Second
+	if err := prepare(cfg, newClient(cfg), App{Name: "rust", URL: server.URL}); err == nil {
+		t.Fatal("an application that never answers counts as started")
+	}
+}
+
+func TestConnectSkipsDNSAndTrustsTheGivenAuthority(t *testing.T) {
+	server := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { fmt.Fprint(w, r.Host) }))
+	defer server.Close()
+	_, port, _ := net.SplitHostPort(server.Listener.Addr().String())
+	roots := x509.NewCertPool()
+	cfg := Config{Connect: "127.0.0.1", Roots: roots, Timeout: time.Second}
+	app := App{Name: "go", URL: "https://example.com:" + port} // the test certificate is for example.com
+	if _, _, err := send(context.Background(), newClient(cfg), app, get("/")); err == nil {
+		t.Fatal("trusted a certificate of an unknown authority")
+	}
+	roots.AddCert(server.Certificate())
+	if _, body, err := send(context.Background(), newClient(cfg), app, get("/")); err != nil || string(body) != "example.com:"+port {
+		t.Fatalf("got %q, %v", body, err)
+	}
+}
+
+func TestReportWarnsWhenTheLoadTestServerWasTheLimit(t *testing.T) {
+	cfg := Config{Out: t.TempDir(), Apps: []App{{Name: "go"}, {Name: "rust"}}, Scenarios: []Scenario{scenarioByName("up")}}
+	// rust is not measured yet: the report is written after every scenario.
+	res := Result{Apps: cfg.Apps, Stats: []Stats{{App: "go", Scenario: "up", RPS: 9, LoadCPU: 0.97}}}
+	dir, err := writeReport(cfg, res)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range []string{"report.md", "report.html"} {
+		text, _ := os.ReadFile(filepath.Join(dir, name))
+		if !strings.Contains(string(text), "up, go (97% CPU)") {
+			t.Errorf("%s does not warn", name)
+		}
 	}
 }

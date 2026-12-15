@@ -3,12 +3,14 @@ package main
 import (
 	"context"
 	"crypto/tls"
+	"crypto/x509"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"html"
 	"io"
 	"math/rand/v2"
+	"net"
 	"net/http"
 	"reflect"
 	"regexp"
@@ -46,6 +48,20 @@ type Config struct {
 	Steady      int       // requests per second of the steady scenarios
 	Payments    *Payments // the service the payment scenarios wait for; nil = not running
 	Agent       string    // URL of the agent on the application server, for memory and CPU
+	Solo        bool      // run the applications one at a time: the agent stops the others
+	StartWait   time.Duration
+	Connect     string         // connect to this address, whatever the URLs' host names resolve to
+	Roots       *x509.CertPool // certificate authorities to trust; nil = the system's
+}
+
+// controlApp is the application that serves /bench/*.
+func (c Config) controlApp() (App, error) {
+	for _, app := range c.Apps {
+		if app.URL == c.Control {
+			return app, nil
+		}
+	}
+	return App{}, errors.New("--one-at-a-time: --control has to be the URL of one of the applications")
 }
 
 const (
@@ -65,6 +81,17 @@ func newClient(cfg Config) *http.Client {
 		ForceAttemptHTTP2:   cfg.HTTP2,
 		// Only some of the servers would compress, which is extra work for them.
 		DisableCompression: true,
+		TLSClientConfig:    &tls.Config{RootCAs: cfg.Roots},
+	}
+	if cfg.Connect != "" {
+		dialer := &net.Dialer{Timeout: 10 * time.Second}
+		transport.DialContext = func(ctx context.Context, network, address string) (net.Conn, error) {
+			_, port, err := net.SplitHostPort(address)
+			if err != nil {
+				return nil, err
+			}
+			return dialer.DialContext(ctx, network, net.JoinHostPort(cfg.Connect, port))
+		}
 	}
 	if !cfg.HTTP2 {
 		transport.TLSNextProto = map[string]func(string, *tls.Conn) http.RoundTripper{}
@@ -152,6 +179,15 @@ func phpVersions(apps []App) []string {
 
 // reset undoes what earlier runs wrote, through the control app, step by step; it generates the data first when missing.
 func reset(cfg Config, client *http.Client) error {
+	if cfg.Solo {
+		app, err := cfg.controlApp()
+		if err != nil {
+			return err
+		}
+		if err := prepare(cfg, client, app); err != nil {
+			return err
+		}
+	}
 	var info struct {
 		Seeded bool `json:"seeded"`
 	}
@@ -220,56 +256,43 @@ func steps(cfg Config, client *http.Client, kind string) error {
 }
 
 // check compares the answers of every app to the first one's; differences are listed, not fatal.
+// Every app answers all reads before any of them writes, so it does not matter whether they run at the same time.
 func check(cfg Config, client *http.Client) ([]string, error) {
-	for i := range cfg.Apps {
-		if err := identify(client, &cfg.Apps[i]); err != nil {
-			return nil, err
-		}
-		fmt.Printf("  %-10s %s\n", cfg.Apps[i].Name, cfg.Apps[i].Framework)
-	}
 	var problems []string
-	if v := phpVersions(cfg.Apps); len(v) > 1 {
-		problems = append(problems, "the PHP applications run different versions: "+strings.Join(v, " and "))
-	}
+	wants := make([]any, len(checkRequests))
 	checked := 0
-	for _, req := range checkRequests {
-		if cfg.Payments == nil && strings.HasPrefix(req.Path, "/api/payments/") {
-			continue
-		}
-		checked++
-		var want any
-		for i, app := range cfg.Apps {
-			status, body, err := send(context.Background(), client, app, req)
-			label := fmt.Sprintf("%s %s %s", app.Name, req.Method, req.Path)
-			if err != nil {
-				problems = append(problems, label+": "+err.Error())
-				continue
+	for _, writes := range []bool{false, true} {
+		for i := range cfg.Apps {
+			app := &cfg.Apps[i]
+			if err := prepare(cfg, client, *app); err != nil {
+				return nil, err
 			}
-			if status != req.Expect {
-				problems = append(problems, fmt.Sprintf("%s: status %d, want %d", label, status, req.Expect))
-				continue
+			if !writes {
+				if err := identify(client, app); err != nil {
+					return nil, err
+				}
+				fmt.Printf("  %-10s %s\n", app.Name, app.Framework)
 			}
-			if status >= 400 {
-				continue // error bodies are not compared
-			}
-			if status == http.StatusCreated {
-				// Compare the order as stored, not only the answer.
-				if body, err = readBack(client, app, body); err != nil {
-					problems = append(problems, label+": "+err.Error())
+			for n, req := range checkRequests {
+				if (req.Expect == http.StatusCreated) != writes || (cfg.Payments == nil && strings.HasPrefix(req.Path, "/api/payments/")) {
 					continue
 				}
-			}
-			got, err := normalised(body)
-			if err != nil {
-				problems = append(problems, label+": "+err.Error())
-				continue
-			}
-			if i == 0 {
-				want = got
-			} else if want != nil && !reflect.DeepEqual(want, got) {
-				problems = append(problems, fmt.Sprintf("%s: differs from %s: %s", label, cfg.Apps[0].Name, firstDifference(want, got, "")))
+				if i == 0 {
+					checked++
+				}
+				got, err := answer(client, *app, req)
+				if err != nil {
+					problems = append(problems, fmt.Sprintf("%s %s %s: %v", app.Name, req.Method, req.Path, err))
+				} else if i == 0 {
+					wants[n] = got
+				} else if wants[n] != nil && !reflect.DeepEqual(wants[n], got) {
+					problems = append(problems, fmt.Sprintf("%s %s %s: differs from %s: %s", app.Name, req.Method, req.Path, cfg.Apps[0].Name, firstDifference(wants[n], got, "")))
+				}
 			}
 		}
+	}
+	if v := phpVersions(cfg.Apps); len(v) > 1 {
+		problems = append(problems, "the PHP applications run different versions: "+strings.Join(v, " and "))
 	}
 	if len(problems) == 0 {
 		fmt.Printf("  check: all %d apps return the same data for %d requests\n", len(cfg.Apps), checked)
@@ -280,6 +303,27 @@ func check(cfg Config, client *http.Client) ([]string, error) {
 		}
 	}
 	return problems, nil
+}
+
+// answer sends one request of the check and returns what to compare: nil for an expected error, the order as stored
+// for a new order.
+func answer(client *http.Client, app App, req Request) (any, error) {
+	status, body, err := send(context.Background(), client, app, req)
+	if err != nil {
+		return nil, err
+	}
+	if status != req.Expect {
+		return nil, fmt.Errorf("status %d, want %d", status, req.Expect)
+	}
+	if status >= 400 {
+		return nil, nil // error bodies are not compared
+	}
+	if status == http.StatusCreated {
+		if body, err = readBack(client, app, body); err != nil {
+			return nil, err
+		}
+	}
+	return normalised(body)
 }
 
 // readBack fetches the page of an order an app just created, without its id (each app creates its own).
@@ -511,6 +555,7 @@ type Stats struct {
 	RPSMax      float64        `json:"rps_max"`
 	Usage       *Usage         `json:"usage,omitempty"`
 	Slow        *Part          `json:"slow,omitempty"`
+	LoadCPU     float64        `json:"load_cpu,omitempty"` // of the load test server itself, 0 to 1: near 1, it was the limit
 }
 
 // combine answers one Stats per app and scenario: the median of its runs, with the lowest and highest throughput.
@@ -545,6 +590,7 @@ func combine(runs []Stats) []Stats {
 			c.Requests += s.Requests
 			c.Errors += s.Errors
 			c.MaxMs = max(c.MaxMs, s.MaxMs)
+			c.LoadCPU = max(c.LoadCPU, s.LoadCPU)
 			c.RPSMin, c.RPSMax = min(c.RPSMin, s.RPS), max(c.RPSMax, s.RPS)
 			for kind, n := range s.ErrorKinds {
 				c.ErrorKinds[kind] += n
@@ -656,6 +702,26 @@ type Result struct {
 	IdleMB      map[string]float64 `json:"idle_memory_mb,omitempty"`
 }
 
+// ready starts the application, when they run one at a time, and notes the memory it uses before any load.
+func ready(cfg Config, client *http.Client, app App, first bool, res *Result) error {
+	if err := prepare(cfg, client, app); err != nil {
+		return err
+	}
+	if cfg.Agent == "" || !first {
+		return nil
+	}
+	reading, err := fetchReading(cfg, client)
+	if err != nil {
+		return err
+	}
+	used, ok := reading.Apps[app.Name]
+	if !ok {
+		return fmt.Errorf("agent: %q is not running, or the agent does not watch it (--unit %s=…)", app.Name, app.Name)
+	}
+	res.IdleMB[app.Name] = float64(used.MemoryBytes) / (1 << 20)
+	return nil
+}
+
 func run(cfg Config) error {
 	client := newClient(cfg)
 	res := Result{StartedAt: time.Now(), GoOS: runtime.GOOS + "/" + runtime.GOARCH, Apps: cfg.Apps,
@@ -665,18 +731,14 @@ func run(cfg Config) error {
 		cfg.Runs, len(cfg.Apps), len(cfg.Scenarios), cfg.Duration, cfg.Concurrency, total.Round(time.Second))
 
 	if cfg.Agent != "" {
-		reading, err := fetchReading(cfg, client)
-		if err != nil {
-			return err
-		}
 		res.IdleMB = map[string]float64{}
-		for _, app := range cfg.Apps {
-			used, ok := reading.Apps[app.Name]
-			if !ok {
-				return fmt.Errorf("agent: %q is not running, or the agent does not watch it (--unit %s=…)", app.Name, app.Name)
+	}
+	if cfg.Solo {
+		defer func() {
+			if err := tellAgent(cfg, "/all"); err != nil {
+				fmt.Println("lbench: could not start the other applications again:", err)
 			}
-			res.IdleMB[app.Name] = float64(used.MemoryBytes) / (1 << 20)
-		}
+		}()
 	}
 	if !cfg.SkipReset {
 		fmt.Println("\n== correctness check (freshly reset data)")
@@ -689,6 +751,15 @@ func run(cfg Config) error {
 		return err
 	}
 	res.Check = problems
+	res.Apps = cfg.Apps
+	// Saved after every scenario: a run takes hours, and what is measured stays measured.
+	dir := ""
+	save := func() error {
+		res.Stats = combine(res.EachRun)
+		res.FinishedAt = time.Now()
+		dir, err = writeReport(cfg, res)
+		return err
+	}
 
 	for n := 0; n < cfg.Runs; n++ {
 		for i := range cfg.Apps {
@@ -702,6 +773,14 @@ func run(cfg Config) error {
 				}
 				res.Resets = append(res.Resets, fmt.Sprintf("%s: %s", app.Name, time.Since(t).Round(time.Second)))
 			}
+			if err := ready(cfg, client, app, n == 0, &res); err != nil {
+				fmt.Println("  skipped:", err)
+				res.Check = append(res.Check, fmt.Sprintf("run %d: %v", n+1, err))
+				if err := save(); err != nil {
+					return err
+				}
+				continue
+			}
 			if cfg.Warmup > 0 {
 				fmt.Printf("  warm-up %s…\n", cfg.Warmup)
 				load(cfg, client, app, scenarioByName("mixed"), cfg.Warmup, cfg.Seed+1000)
@@ -710,7 +789,9 @@ func run(cfg Config) error {
 				stop := watch(cfg, app.Name)
 				// Every app gets the same requests; every run gets others.
 				cfg.Payments.setDelay(sc.Wait)
+				busy, all := ownCPU()
 				samples, elapsed := load(cfg, client, app, sc, cfg.Duration, cfg.Seed+uint64(n))
+				busyNow, allNow := ownCPU()
 				usage := stop()
 				cfg.Payments.setDelay(0)
 				summary := summarise
@@ -719,6 +800,9 @@ func run(cfg Config) error {
 				}
 				st := summary(app.Name, sc.Name, samples, elapsed)
 				st.Run, st.RPSMin, st.RPSMax, st.Usage = n+1, st.RPS, st.RPS, usage
+				if allNow > all {
+					st.LoadCPU = float64(busyNow-busy) / float64(allNow-all)
+				}
 				res.EachRun = append(res.EachRun, st)
 				fmt.Printf("  %-20s %8.1f req/s   p50 %7.1f ms   p95 %7.1f ms   p99 %7.1f ms   max %7.0f ms   errors %d",
 					sc.Name, st.RPS, st.P50Ms, st.P95Ms, st.P99Ms, st.MaxMs, st.Errors)
@@ -728,18 +812,17 @@ func run(cfg Config) error {
 				if usage != nil {
 					fmt.Printf("   %5.0f MB   %4.1f cores   server %3.0f%%", usage.MemoryMB, usage.CPUCores, usage.ServerCPU*100)
 				}
+				if st.LoadCPU > 0 {
+					fmt.Printf("   lbench %3.0f%%", st.LoadCPU*100)
+				}
 				fmt.Println()
+				if err := save(); err != nil {
+					return err
+				}
 				client.CloseIdleConnections()
 				time.Sleep(2 * time.Second) // let the server settle between scenarios
 			}
 		}
-	}
-	res.Stats = combine(res.EachRun)
-	res.Apps = cfg.Apps
-	res.FinishedAt = time.Now()
-	dir, err := writeReport(cfg, res)
-	if err != nil {
-		return err
 	}
 	fmt.Printf("\nReport: %s/report.md, %s/report.html, raw numbers in %s/results.json\n", dir, dir, dir)
 	return nil
