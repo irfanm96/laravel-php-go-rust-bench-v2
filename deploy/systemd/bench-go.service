@@ -1,0 +1,15 @@
+[Unit]
+Description=Benchmark: Laravel for Go
+After=network-online.target
+
+[Service]
+User=bench
+WorkingDirectory=/srv/bench/go
+RuntimeDirectory=bench
+RuntimeDirectoryPreserve=yes
+LimitNOFILE=65536
+ExecStart=/srv/bench/go/app
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

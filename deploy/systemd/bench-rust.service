@@ -1,0 +1,15 @@
+[Unit]
+Description=Benchmark: Laravel for Rust
+After=network-online.target
+
+[Service]
+User=bench
+WorkingDirectory=/srv/bench/rust
+RuntimeDirectory=bench
+RuntimeDirectoryPreserve=yes
+LimitNOFILE=65536
+ExecStart=/srv/bench/rust/target/release/bench-rust
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target
