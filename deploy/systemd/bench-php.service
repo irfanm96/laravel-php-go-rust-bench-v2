@@ -9,7 +9,7 @@ RuntimeDirectory=bench
 RuntimeDirectoryPreserve=yes
 LimitNOFILE=65536
 Environment=PHP_INI_SCAN_DIR=:/srv/bench/deploy/php
-ExecStart=/usr/sbin/php-fpm --nodaemonize --fpm-config /srv/bench/deploy/php/fpm-one-pool.conf
+ExecStart=/usr/sbin/php-fpm8.5 --nodaemonize --fpm-config /srv/bench/deploy/php/fpm-one-pool.conf
 Restart=on-failure
 
 [Install]

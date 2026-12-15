@@ -6,3 +6,4 @@ public/build/
 /cli/dist/
 .env
 .DS_Store
+/bench.env

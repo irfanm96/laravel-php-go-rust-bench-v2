@@ -8,9 +8,11 @@ WorkingDirectory=/srv/bench/php
 RuntimeDirectory=bench
 RuntimeDirectoryPreserve=yes
 LimitNOFILE=65536
-Environment=PHP_INI_SCAN_DIR=:/srv/bench/deploy/php
+Environment=PHP_INI_SCAN_DIR=:/srv/bench/deploy/php:/srv/bench/deploy/php/swoole
 Environment=OCTANE_STATE_FILE=/run/bench/octane-swoole.json
-ExecStart=/usr/bin/php artisan octane:swoole --host=127.0.0.1 --port=8005 --task-workers=1 --workers=50 --max-requests=10000
+# Octane starts Swoole in a second PHP process: this names the PHP for it.
+Environment=PHP_BINARY=/usr/bin/php8.5
+ExecStart=/usr/bin/php8.5 artisan octane:swoole --host=127.0.0.1 --port=8005 --task-workers=1 --workers=50 --max-requests=10000
 Restart=on-failure
 
 [Install]

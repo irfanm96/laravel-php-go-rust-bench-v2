@@ -673,7 +673,7 @@ func run(cfg Config) error {
 		for _, app := range cfg.Apps {
 			used, ok := reading.Apps[app.Name]
 			if !ok {
-				return fmt.Errorf("agent: it does not watch %q: start it with --unit %s=…", app.Name, app.Name)
+				return fmt.Errorf("agent: %q is not running, or the agent does not watch it (--unit %s=…)", app.Name, app.Name)
 			}
 			res.IdleMB[app.Name] = float64(used.MemoryBytes) / (1 << 20)
 		}

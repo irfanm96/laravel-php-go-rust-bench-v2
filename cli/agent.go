@@ -10,7 +10,6 @@ import (
 	"fmt"
 	"net/http"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"strconv"
 	"strings"
@@ -60,12 +59,8 @@ func agent(args []string) error {
 	}
 	groups := map[string]string{}
 	for name, unit := range units {
-		dir, err := cgroupOf(unit)
-		if err != nil {
-			return err
-		}
-		groups[name] = dir
-		fmt.Printf("%s: %s\n", name, dir)
+		groups[name] = cgroupOf(unit)
+		fmt.Printf("%s: %s\n", name, groups[name])
 	}
 	if _, err := read("/proc/stat", groups); err != nil {
 		return err
@@ -90,18 +85,15 @@ func agentHandler(stat string, groups map[string]string, token string) http.Hand
 	})
 }
 
-func cgroupOf(unit string) (string, error) {
+// cgroupOf answers where systemd keeps a service's control group; it is there while the service runs.
+func cgroupOf(unit string) string {
 	if strings.HasPrefix(unit, "/") {
-		return unit, nil
+		return unit
 	}
-	out, err := exec.Command("systemctl", "show", "--property=ControlGroup", "--value", unit).Output()
-	group := strings.TrimSpace(string(out))
-	if err != nil || group == "" {
-		return "", fmt.Errorf("agent: %s has no control group: is it running?", unit)
-	}
-	return filepath.Join("/sys/fs/cgroup", group), nil
+	return filepath.Join("/sys/fs/cgroup/system.slice", unit)
 }
 
+// read leaves out the applications that are not running.
 func read(stat string, groups map[string]string) (Reading, error) {
 	out := Reading{Apps: map[string]AppReading{}}
 	raw, err := os.ReadFile(stat)
@@ -120,6 +112,9 @@ func read(stat string, groups map[string]string) (Reading, error) {
 	}
 	for name, dir := range groups {
 		memory, err := keys(filepath.Join(dir, "memory.stat"))
+		if errors.Is(err, os.ErrNotExist) {
+			continue
+		}
 		if err != nil {
 			return out, err
 		}

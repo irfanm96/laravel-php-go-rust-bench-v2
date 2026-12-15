@@ -74,17 +74,13 @@ is slow? It sends a fixed number of requests per second, and reports the fast pa
 
 ## Running it
 
-Set up the servers as in [deploy/README.md](deploy/README.md). Then, on the load test server:
+Set up the servers as in [deploy/README.md](deploy/README.md): one script for the application server, one for the load
+test server. Then, on the load test server:
 
 ```sh
-export BENCH_TOKEN=…                           # the PHP application's BENCH_TOKEN
-export BENCH_AGENT=http://10.0.0.10:9300       # 'lbench agent' on the application server; leave out to skip memory and CPU
-export BENCH_PAYMENTS=10.0.0.20:9400           # this server's private address: lbench plays the service the applications wait for
-export BENCH_CONTROL=http://10.0.0.10:8081
-export BENCH_APPS=php=http://10.0.0.10:8081,frankenphp=http://10.0.0.10:8082,swoole=http://10.0.0.10:8086,roadrunner=http://10.0.0.10:8087,go=http://10.0.0.10:8083,rust=http://10.0.0.10:8084
-
-./lbench check                                 # do all applications return the same data?
-./lbench run --runs 3 --concurrency 64         # everything (a little over 3 hours)
+. ./bench.env                                  # written by setup-load.sh: addresses and token
+./cli/lbench check                             # do all applications return the same data?
+./cli/lbench run --runs 3 --concurrency 64     # everything (a little over 3 hours)
 ```
 
 The report goes to `results/<time>/` as `report.html`, `report.md` and `results.json`. It contains no addresses or host

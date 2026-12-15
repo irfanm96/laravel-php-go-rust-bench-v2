@@ -10,7 +10,7 @@ RuntimeDirectoryPreserve=yes
 LimitNOFILE=65536
 Environment=PHP_INI_SCAN_DIR=:/srv/bench/deploy/php
 Environment=OCTANE_STATE_FILE=/run/bench/octane-frankenphp.json
-ExecStart=/usr/bin/php artisan octane:frankenphp --host=127.0.0.1 --port=8002 --admin-port=2019 --workers=50 --max-requests=10000
+ExecStart=/usr/bin/php8.5 artisan octane:frankenphp --host=127.0.0.1 --port=8002 --admin-port=2019 --workers=50 --max-requests=10000
 Restart=on-failure
 
 [Install]
