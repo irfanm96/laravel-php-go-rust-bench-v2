@@ -5,7 +5,7 @@ Three code bases serve the **same pages and endpoints** from the **same MySQL da
 
 | Directory | Framework |
 |---|---|
-| `php/` | Laravel 13, on PHP-FPM and on Octane (FrankenPHP) |
+| `php/` | Laravel 13, on PHP-FPM and on Octane (FrankenPHP, Swoole, RoadRunner) |
 | `go/` | Laravel for Go (`go.laravel.com` v0.3.x) |
 | `rust/` | Laravel for Rust (`laravel-rust` 0.3.x, features `inertia` + `database-mysql`) |
 
@@ -39,7 +39,7 @@ page object as JSON with `X-Inertia: true`; a stale version answers **409** with
 requires. The page object is `{"component", "props", "url", "version"}`; `props` always contains `app` (below) and
 `errors: {}` may be present (it is ignored by the comparison).
 
-`props.app` = `{"name": "php" | "octane" | "go" | "rust", "framework": "<human-readable framework and version>"}`.
+`props.app` = `{"name": "php" | "frankenphp" | "swoole" | "roadrunner" | "go" | "rust", "framework": "<human-readable framework and version>"}`.
 
 ### `GET /` → component `Dashboard`
 ```json

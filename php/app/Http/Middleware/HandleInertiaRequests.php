@@ -12,14 +12,25 @@ class HandleInertiaRequests extends Middleware
     /** @return array<string, mixed> */
     public function share(Request $request): array
     {
-        // Octane sets LARAVEL_OCTANE for its workers: the same code is the `php` and the `octane` app.
-        $octane = isset($_SERVER['LARAVEL_OCTANE']);
+        $server = self::server();
 
         return [
             'app' => [
-                'name' => $octane ? 'octane' : 'php',
-                'framework' => 'Laravel '.app()->version().' ('.($octane ? 'Octane, ' : '').'PHP '.PHP_MAJOR_VERSION.'.'.PHP_MINOR_VERSION.')',
+                'name' => $server === 'FPM' ? 'php' : strtolower($server),
+                'framework' => 'Laravel '.app()->version().' ('.($server === 'FPM' ? 'PHP-FPM' : "Octane on {$server}")
+                    .', PHP '.PHP_MAJOR_VERSION.'.'.PHP_MINOR_VERSION.')',
             ],
         ];
+    }
+
+    /** What runs this code: it is the same for PHP-FPM and for every Octane server. */
+    private static function server(): string
+    {
+        return match (true) {
+            ! isset($_SERVER['LARAVEL_OCTANE']) && ! getenv('LARAVEL_OCTANE') => 'FPM',
+            function_exists('frankenphp_handle_request') => 'FrankenPHP',
+            getenv('RR_MODE') !== false => 'RoadRunner',
+            default => 'Swoole',
+        };
     }
 }

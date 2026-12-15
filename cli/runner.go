@@ -217,7 +217,7 @@ func check(cfg Config, client *http.Client) ([]string, error) {
 		if err := identify(client, &cfg.Apps[i]); err != nil {
 			return nil, err
 		}
-		fmt.Printf("  %-8s %s\n", cfg.Apps[i].Name, cfg.Apps[i].Framework)
+		fmt.Printf("  %-10s %s\n", cfg.Apps[i].Name, cfg.Apps[i].Framework)
 	}
 	var problems []string
 	if v := phpVersions(cfg.Apps); len(v) > 1 {

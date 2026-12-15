@@ -223,7 +223,7 @@ type section struct {
 }
 
 // Each language keeps its usual colour.
-var colors = map[string]string{"php": "#777bb3", "octane": "#c026d3", "go": "#00a5cf", "rust": "#d9622b"}
+var colors = map[string]string{"php": "#777bb3", "frankenphp": "#c026d3", "swoole": "#16a34a", "roadrunner": "#ca9a04", "go": "#00a5cf", "rust": "#d9622b"}
 
 func colorOf(app string) string {
 	if c, ok := colors[app]; ok {
@@ -303,7 +303,7 @@ main{max-width:72rem;margin:0 auto;padding:2rem 1rem}
 h1{margin:0 0 .25rem}h2{margin:2.5rem 0 .5rem}h3{margin:0}.muted{color:#6b7280}
 .card{background:#fff;border-radius:.75rem;padding:1.25rem;margin:1rem 0;box-shadow:0 1px 2px rgb(0 0 0/.06);overflow-x:auto}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(20rem,1fr));gap:1.5rem}.bar{display:flex;align-items:center;gap:.5rem;margin:.3rem 0;font-size:.85rem}
-.bar .name{width:3.5rem}.bar .track{flex:1;background:#f1f5f9;border-radius:.25rem}.bar .fill{height:1.1rem;border-radius:.25rem}
+.bar .name{width:5.5rem}.bar .track{flex:1;background:#f1f5f9;border-radius:.25rem}.bar .fill{height:1.1rem;border-radius:.25rem}
 .bar .val{width:7rem;text-align:right;font-variant-numeric:tabular-nums}.best{font-weight:700}
 table{width:100%;border-collapse:collapse;font-size:.8rem;margin-top:.75rem;font-variant-numeric:tabular-nums}th,td{padding:.3rem .5rem;border-bottom:1px solid #e5e7eb;text-align:right}
 th:first-child,td:first-child{text-align:left}.warn{background:#fef3c7;border-radius:.5rem;padding:.75rem}

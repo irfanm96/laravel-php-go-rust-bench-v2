@@ -1,6 +1,6 @@
 # laravel-php-go-rust-bench v2
 
-The same application on **Laravel (PHP-FPM)**, **Laravel Octane (FrankenPHP)**, **Laravel for Go** and **Laravel for
+The same application on **Laravel (PHP-FPM)**, **Laravel Octane** (FrankenPHP, Swoole and RoadRunner), **Laravel for Go** and **Laravel for
 Rust**: the same Inertia + React frontend, the same MySQL database, the same SQL. `lbench` load tests them one after
 another and writes a comparison report.
 
@@ -18,7 +18,7 @@ queries and a PHP-FPM with 5 workers. This one is built from the feedback on it.
 | `COUNT(*)`, `OFFSET` and `GROUP BY` over a million rows on every request | Stored totals, keyset pagination, a daily rollup, covering indexes |
 | Slightly different SQL in each application | The same statements, word for word ([SPEC.md](SPEC.md)) |
 | PHP-FPM defaults: 5 workers on demand | 50 static workers, OPcache without timestamp checks, persistent connections |
-| No Octane | Octane on FrankenPHP, running the same PHP code |
+| No Octane | Octane on FrankenPHP, Swoole and RoadRunner, running the same PHP code |
 | Burstable servers | Fixed-performance servers |
 | One run, medians | Several runs in rotating order: the median, the spread, p95 and p99 |
 | – | Memory and CPU of each application |
@@ -73,10 +73,10 @@ Set up the servers as in [deploy/README.md](deploy/README.md). Then, on the load
 export BENCH_TOKEN=…                           # the PHP application's BENCH_TOKEN
 export BENCH_AGENT=http://10.0.0.10:9300       # 'lbench agent' on the application server; leave out to skip memory and CPU
 export BENCH_CONTROL=http://10.0.0.10:8081
-export BENCH_APPS=php=http://10.0.0.10:8081,octane=http://10.0.0.10:8082,go=http://10.0.0.10:8083,rust=http://10.0.0.10:8084
+export BENCH_APPS=php=http://10.0.0.10:8081,frankenphp=http://10.0.0.10:8082,swoole=http://10.0.0.10:8086,roadrunner=http://10.0.0.10:8087,go=http://10.0.0.10:8083,rust=http://10.0.0.10:8084
 
 ./lbench check                                 # do all applications return the same data?
-./lbench run --runs 3 --concurrency 64         # flat out (about 1 h 25 min)
+./lbench run --runs 3 --concurrency 64         # flat out (a little over 2 hours)
 ./lbench run --runs 3 --rate 200 --concurrency 256 --scenarios mixed,mixed_slow   # at a steady, modest rate
 ```
 
@@ -88,7 +88,8 @@ names. `lbench` with no arguments lists every flag.
 - **Bold means faster in every run.** Without bold, the runs overlap: call it a tie.
 - **Check that the database was not the limit.** If its CPU is close to 100%, the scenario measures MySQL.
 - **Check the load test server too.** If its CPU is close to 100%, the scenario measures `lbench`.
-- **The PHP versions have to match.** FrankenPHP brings its own PHP; `lbench` reports a difference as a problem.
+- **The PHP versions have to match.** FrankenPHP brings its own PHP; the others use the server's. `lbench` reports a
+  difference as a problem.
 - **All applications use plain SQL, no ORM.** With Eloquent, Laravel does more work per row than shown here.
 - The frameworks for Go and Rust are new (0.3). Results say something about these versions, not about the languages'
   other frameworks.

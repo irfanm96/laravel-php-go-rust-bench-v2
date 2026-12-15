@@ -4,7 +4,7 @@ Three machines in one availability zone, all with fixed performance (not `t3`/`t
 
 | Machine | Runs | Reachable from |
 |---|---|---|
-| Application server | nginx and all the applications | Load test server: ports 8081–8085, 9300 |
+| Application server | nginx and all the applications | Load test server: ports 8081–8087, 9300 |
 | Database (Amazon RDS, MySQL 8.4) | The `bench` database | Application server only |
 | Load test server | `lbench` | – |
 
@@ -22,7 +22,8 @@ Only one application gets load at a time; the others sit idle.
 ## Application server
 
 The units expect this repository in `/srv/bench`, a system user `bench` that owns it, PHP with FPM at
-`/usr/sbin/php-fpm`, and `frankenphp` in the `PATH`. **PHP-FPM and FrankenPHP need the same PHP minor version**
+`/usr/sbin/php-fpm`, and `frankenphp` and `rr` (RoadRunner) in the `PATH`, and the Swoole
+extension for the same PHP. **PHP-FPM and FrankenPHP need the same PHP minor version**
 (`php-fpm -v`, `frankenphp version`).
 
 ```sh
@@ -48,7 +49,7 @@ sudo cp /srv/bench/deploy/nginx.conf /etc/nginx/conf.d/bench.conf
 sudo cp /srv/bench/deploy/systemd/*.service /etc/systemd/system/
 echo 'net.core.somaxconn = 4096' | sudo tee /etc/sysctl.d/90-bench.conf && sudo sysctl --system
 sudo systemctl daemon-reload
-sudo systemctl enable --now bench-php bench-octane bench-go bench-rust
+sudo systemctl enable --now bench-php bench-frankenphp bench-swoole bench-roadrunner bench-go bench-rust
 sudo nginx -t && sudo systemctl reload nginx
 ```
 
@@ -60,7 +61,8 @@ After a change to the code or an `.env`: `php artisan optimize`, then restart th
 counts once. Let it listen on the private address:
 
 ```sh
-BENCH_TOKEN=… ./lbench agent --listen 10.0.0.10:9300 --unit php=bench-php.service --unit octane=bench-octane.service \
+BENCH_TOKEN=… ./lbench agent --listen 10.0.0.10:9300 --unit php=bench-php.service --unit frankenphp=bench-frankenphp.service \
+  --unit swoole=bench-swoole.service --unit roadrunner=bench-roadrunner.service \
   --unit go=bench-go.service --unit rust=bench-rust.service
 ```
 

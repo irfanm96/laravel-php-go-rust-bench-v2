@@ -1,5 +1,5 @@
 [Unit]
-Description=Benchmark: Laravel Octane on FrankenPHP
+Description=Benchmark: Laravel Octane on RoadRunner
 After=network-online.target
 
 [Service]
@@ -9,7 +9,8 @@ RuntimeDirectory=bench
 RuntimeDirectoryPreserve=yes
 LimitNOFILE=65536
 Environment=PHP_INI_SCAN_DIR=:/srv/bench/deploy/php
-ExecStart=/usr/bin/php artisan octane:frankenphp --host=127.0.0.1 --port=8002 --admin-port=2019 --workers=50 --max-requests=10000
+Environment=OCTANE_STATE_FILE=/run/bench/octane-roadrunner.json
+ExecStart=/usr/bin/php artisan octane:roadrunner --host=127.0.0.1 --port=8006 --rpc-port=6001 --workers=50 --max-requests=10000
 Restart=on-failure
 
 [Install]
