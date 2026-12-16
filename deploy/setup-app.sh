@@ -86,6 +86,8 @@ common() { printf 'APP_ENV=production\nAPP_DEBUG=false\nAPP_KEY=%s\nAPP_URL=http
   printf "APP_NAME=bench\nLOG_CHANNEL=single\nSESSION_DRIVER=array\nCACHE_STORE=file\nQUEUE_CONNECTION=sync\nBENCH_TOKEN=%s\n" "$BENCH_TOKEN"
   printf "DB_CONNECTION=mysql\nDB_HOST=%s\nDB_PORT=3306\nDB_DATABASE=bench\nDB_USERNAME='%s'\nDB_PASSWORD='%s'\n" "$DB_HOST" "$DB_USER" "$DB_PASSWORD"
 } | write_env php/.env
+printf "DB_HOST=%s\nDB_PORT=3306\nDB_DATABASE=bench\nDB_USERNAME='%s'\nDB_PASSWORD='%s'\nPAYMENTS_URL=http://%s:9400\n" \
+  "$DB_HOST" "$DB_USER" "$DB_PASSWORD" "$LOAD_IP" | write_env symfony/.env   # read by its systemd unit
 {
   common 8083
   printf "APP_NAME=bench\nLOG_CHANNEL=stderr\nSERVER_HOST=127.0.0.1\nSERVER_PORT=8003\nDB_MAX_CONNECTIONS=50\nDATABASE_URL='%s'\n" "$DB_URL"
@@ -105,8 +107,8 @@ try {
 }
 [$version, $max, $pool] = $db->query("SELECT VERSION(), @@max_connections, @@innodb_buffer_pool_size")->fetch(PDO::FETCH_NUM);
 printf("MySQL %s, %d connections, buffer pool %.1f GB\n", $version, $max, $pool / 2 ** 30);
-if ($max < 400) {
-    fwrite(STDERR, "max_connections must be at least 400: 6 applications with 50 each, and the second PHP-FPM setup\n");
+if ($max < 450) {
+    fwrite(STDERR, "max_connections must be at least 450: 7 applications with 50 each, and the second PHP-FPM setup\n");
     exit(1);
 }' || fail "the database is not ready (is there a database named bench, and does its security group let this server in?)"
 
@@ -114,6 +116,9 @@ if ($max < 400) {
 say "Building the PHP application"
 (cd php && as_bench composer install --no-dev --optimize-autoloader --no-interaction --no-progress --ignore-platform-req=ext-swoole \
   && as_bench npm ci --no-audit --no-fund && as_bench npm run build && as_bench php$PHP artisan optimize)
+say "Building the Symfony application"
+(cd symfony && as_bench composer install --no-dev --optimize-autoloader --no-interaction --no-progress \
+  && as_bench npm ci --no-audit --no-fund && as_bench npm run build)
 say "Building the Go application"
 (cd go && as_bench npm ci --no-audit --no-fund && as_bench npm run build && as_bench go build -trimpath -buildvcs=false -o app .)
 say "Building the Rust application (the slow one: 5 to 10 minutes)"
@@ -131,7 +136,7 @@ nginx -t -q
 printf 'BENCH_TOKEN=%s\nAPP_IP=%s\n' "$BENCH_TOKEN" "$APP_IP" | (umask 077; cat > /etc/bench/agent.env)
 cp deploy/systemd/*.service /etc/systemd/system/
 systemctl daemon-reload
-UNITS="bench-php bench-frankenphp bench-swoole bench-roadrunner bench-go bench-rust bench-agent"
+UNITS="bench-php bench-frankenphp bench-swoole bench-roadrunner bench-symfony bench-go bench-rust bench-agent"
 systemctl enable --quiet $UNITS nginx
 systemctl restart $UNITS nginx
 systemctl is-active --quiet bench-php-pools && systemctl restart bench-php-pools
@@ -142,7 +147,7 @@ say "Data (a few minutes, only the first time)"
 # -------------------------------------------------------------------------------------------------------------- check
 say "Check"
 bad=0
-for app in php:8081 frankenphp:8082 swoole:8086 roadrunner:8087 go:8083 rust:8084; do
+for app in php:8081 frankenphp:8082 swoole:8086 roadrunner:8087 symfony:8088 go:8083 rust:8084; do
   code=000
   for _ in $(seq 30); do
     code=$(curl -s -o /dev/null -m 10 -w '%{http_code}' "http://$APP_IP:${app#*:}/orders/1" || true)
@@ -153,7 +158,7 @@ for app in php:8081 frankenphp:8082 swoole:8086 roadrunner:8087 go:8083 rust:808
   [ "$code" = 200 ] || { bad=1; journalctl -u "bench-${app%:*}" -n 15 --no-pager; }
 done
 [ $bad = 0 ] || fail "not every application answers (their last log lines are above)"
-echo "  PHP: $(php$PHP -r 'echo PHP_VERSION;') (PHP-FPM, Swoole, RoadRunner), $(php-zts -r 'echo PHP_VERSION;') (FrankenPHP)"
+echo "  PHP: $(php$PHP -r 'echo PHP_VERSION;') (PHP-FPM, Symfony, Swoole, RoadRunner), $(php-zts -r 'echo PHP_VERSION;') (FrankenPHP)"
 free -m | awk '/^Mem/{printf "  Memory: %d of %d MB used, %d MB available\n", $3, $2, $7}'
 
 cat <<DONE

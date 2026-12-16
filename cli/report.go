@@ -285,7 +285,7 @@ type section struct {
 }
 
 // Each language keeps its usual colour.
-var colors = map[string]string{"php": "#777bb3", "frankenphp": "#c026d3", "swoole": "#16a34a", "roadrunner": "#ca9a04", "go": "#00a5cf", "rust": "#d9622b"}
+var colors = map[string]string{"php": "#777bb3", "frankenphp": "#c026d3", "swoole": "#16a34a", "roadrunner": "#ca9a04", "symfony": "#475569", "go": "#00a5cf", "rust": "#d9622b"}
 
 func colorOf(app string) string {
 	if c, ok := colors[app]; ok {

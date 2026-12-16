@@ -1,0 +1,15 @@
+# No session, cookies or CSRF: the other applications serve the same pages without them.
+framework:
+    secret: '%env(APP_SECRET)%'
+    http_method_override: false
+    handle_all_throwables: true
+    php_errors:
+        log: true
+    router:
+        utf8: true
+    http_client:
+        enabled: true
+
+parameters:
+    env(APP_SECRET): ''
+    env(PAYMENTS_URL): 'http://127.0.0.1:9400'

@@ -1,0 +1,6 @@
+inertia:
+    root_view: app.html.twig
+    version: '%env(vite_version:VITE)%'
+
+parameters:
+    env(VITE): ''

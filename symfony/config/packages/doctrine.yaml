@@ -1,0 +1,23 @@
+# Doctrine DBAL without the ORM: every application sends the same plain SQL (SPEC.md).
+doctrine:
+    dbal:
+        driver: pdo_mysql
+        host: '%env(DB_HOST)%'
+        port: '%env(int:DB_PORT)%'
+        dbname: '%env(DB_DATABASE)%'
+        user: '%env(DB_USERNAME)%'
+        password: '%env(DB_PASSWORD)%'
+        charset: utf8mb4
+        server_version: '8.4.0'
+        options:
+            # PDO::ATTR_PERSISTENT: keep the connection between requests, as the other applications do.
+            12: true
+            # PDO::ATTR_EMULATE_PREPARES: one round trip per query instead of prepare + execute + close.
+            20: true
+
+parameters:
+    env(DB_HOST): 127.0.0.1
+    env(DB_PORT): '3306'
+    env(DB_DATABASE): bench
+    env(DB_USERNAME): bench
+    env(DB_PASSWORD): ''

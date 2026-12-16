@@ -16,8 +16,9 @@ removed. It never creates or migrates tables: the PHP app owns the schema and th
 
 ## Requirements
 
-- Go 1.27.5 or newer: 1.27.0 has a deadlock in `database/sql` that hangs requests under load
-  ([golang/go#81043](https://github.com/golang/go/issues/81043)) (`go.mod` says `go 1.27.5`; an older Go with `GOTOOLCHAIN=auto` downloads it).
+- Go 1.27.3 or newer: 1.27.0 has a deadlock in `database/sql` that hangs requests under load
+  ([golang/go#81043](https://github.com/golang/go/issues/81043)), fixed in 1.27.1 (`go.mod` says `go 1.27.3`; an older Go
+  with `GOTOOLCHAIN=auto` downloads it).
 - Node.js 22.18+ (or 24.11+) for the frontend build.
 
 ## Run locally

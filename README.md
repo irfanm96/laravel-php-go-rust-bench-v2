@@ -1,7 +1,7 @@
 # laravel-php-go-rust-bench v2
 
-The same application on **Laravel (PHP-FPM)**, **Laravel Octane** (FrankenPHP, Swoole and RoadRunner), **Laravel for Go** and **Laravel for
-Rust**: the same Inertia + React frontend, the same MySQL database, the same SQL. `lbench` load tests them one after
+The same application on **Laravel (PHP-FPM)**, **Laravel Octane** (FrankenPHP, Swoole and RoadRunner), **Symfony (PHP-FPM)**,
+**Laravel for Go** and **Laravel for Rust**: the same Inertia + React frontend, the same MySQL database, the same SQL. `lbench` load tests them one after
 another and writes a comparison report.
 
 The [first version](https://github.com/irfanm96/laravel-php-go-rust-bench) mostly measured the network, unoptimized
@@ -19,6 +19,7 @@ queries and a PHP-FPM with 5 workers. This one is built from the feedback on it.
 | Slightly different SQL in each application | The same statements, word for word ([SPEC.md](SPEC.md)) |
 | PHP-FPM defaults: 5 workers on demand | 50 static workers, OPcache without timestamp checks, persistent connections |
 | No Octane | Octane on FrankenPHP, Swoole and RoadRunner, running the same PHP code |
+| Laravel only | Symfony too, on PHP-FPM |
 | Burstable servers | Fixed-performance servers |
 | One run, medians | Several runs in rotating order: the median, the spread, p95 and p99 |
 | – | Memory and CPU of each application |
@@ -36,6 +37,7 @@ The slow report of v1 is still there, as `sales_live`, next to two other kinds o
 | `shared/schema.sql` | The schema (a copy lives in `php/database/bench-schema.sql`) |
 | `frontend/` | The one React + Inertia v3 frontend, built by each application's own Vite config |
 | `php/` | Laravel 13, served by PHP-FPM and by Octane; also generates the data and serves `/bench/*` |
+| `symfony/` | Symfony 8 with Doctrine DBAL, served by PHP-FPM |
 | `go/` | Laravel for Go 0.3 |
 | `rust/` | Laravel for Rust 0.3 |
 | `cli/` | `lbench`, the load tester (one Go binary, no dependencies) |
@@ -80,7 +82,7 @@ test server. Then, on the load test server:
 ```sh
 . ./bench.env                                  # written by setup-load.sh: addresses and token
 ./cli/lbench check                             # do all applications return the same data?
-./cli/lbench run --runs 3 --concurrency 64     # everything (a little over 3 hours)
+./cli/lbench run --runs 3 --concurrency 64     # everything (about 3.5 hours)
 ```
 
 The report goes to `results/<time>/` as `report.html`, `report.md` and `results.json`. It contains no addresses or host
@@ -97,6 +99,9 @@ names. `lbench` with no arguments lists every flag.
   200 ms are at most 250 payments per second. In `steady_outage`, 10 payments per second wait 5 seconds, which takes all
   50. That is on purpose, to show the edge: half the rate leaves the fast pages alone, and more workers move the limit, at
   the cost of memory. Laravel for Go and Laravel for Rust do not hold a worker while they wait.
-- **All applications use plain SQL, no ORM.** With Eloquent, Laravel does more work per row than shown here.
+- **All applications use plain SQL, no ORM.** With Eloquent, Laravel does more work per row than shown here; so does
+  Symfony with the Doctrine ORM.
+- **Compare Symfony with Laravel on PHP-FPM.** It runs on PHP-FPM only, so Octane's numbers say nothing about the two
+  frameworks. Symfony has no Inertia adapter of its own; this uses the community's `nytodev/inertia-bundle`.
 - The frameworks for Go and Rust are new (0.3). Results say something about these versions, not about the languages'
   other frameworks.

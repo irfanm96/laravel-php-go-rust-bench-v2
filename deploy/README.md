@@ -4,7 +4,7 @@ Three machines in one availability zone, all with fixed performance (not `t3`/`t
 
 | Machine | Runs | Reachable from |
 |---|---|---|
-| Application server | nginx and all the applications | Load test server: ports 8081–8087, 9300 |
+| Application server | nginx and all the applications | Load test server: ports 8081–8088, 9300 |
 | Database (Amazon RDS, MySQL 8.4) | The `bench` database | Application server only |
 | Load test server | `lbench`, which also plays the payment service | Application server: port 9400 |
 
@@ -18,7 +18,7 @@ with `--one-at-a-time`: it stops the applications that are not being tested.
 - Initial database name `bench`, master user `bench`. The password may not contain `'` or `\`.
 - Automated backups off (retention 0): the data can be generated again, and backups turn on the binary log.
 - The default parameters are fine on an 8 GB instance: the buffer pool holds the whole dataset. `max_connections` has to
-  be at least 400.
+  be at least 450.
 - No application encrypts its connection, so that none does more work than the others. If the parameter group has
   `require_secure_transport` on, turn it off.
 
@@ -40,7 +40,7 @@ sudo -u bench git -C /srv/bench pull && sudo /srv/bench/deploy/setup-app.sh
 
 What it sets up:
 
-- **The same PHP 8.5 for all PHP setups.** PHP-FPM, Swoole and RoadRunner use the one from the `ondrej/php` repository.
+- **The same PHP 8.5 for all PHP setups.** PHP-FPM (Laravel and Symfony), Swoole and RoadRunner use the one from the `ondrej/php` repository.
   FrankenPHP brings its own thread-safe build, from the package repository its documentation names.
 - Go, Node.js, Composer and RoadRunner in fixed versions, checked against their checksums (`lib.sh`).
 - One systemd service per application, all running as the user `bench`, behind nginx. Swoole is loaded in its own service
@@ -50,7 +50,7 @@ What it sets up:
 - Its answers, the token and the application key are in `/etc/bench/setup.env`, readable by root only. Delete that file to
   be asked again.
 
-Logs: `journalctl -u bench-go` (or `bench-php`, `bench-frankenphp`, `bench-swoole`, `bench-roadrunner`, `bench-rust`).
+Logs: `journalctl -u bench-go` (or `bench-php`, `bench-frankenphp`, `bench-swoole`, `bench-roadrunner`, `bench-symfony`, `bench-rust`).
 
 ## Load test server
 

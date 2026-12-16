@@ -32,7 +32,7 @@ export BENCH_TOKEN=$BENCH_TOKEN
 export BENCH_CONTROL=$a:8081
 export BENCH_AGENT=$a:9300
 export BENCH_PAYMENTS=$LOAD_IP:9400
-export BENCH_APPS=php=$a:8081,frankenphp=$a:8082,swoole=$a:8086,roadrunner=$a:8087,go=$a:8083,rust=$a:8084
+export BENCH_APPS=php=$a:8081,frankenphp=$a:8082,swoole=$a:8086,roadrunner=$a:8087,symfony=$a:8088,go=$a:8083,rust=$a:8084
 ENV
 )
 chown "$OWNER" bench.env
@@ -45,7 +45,7 @@ curl -fsS -m 10 -o /dev/null "$a:8081/up" || fail "the application server does n
 
 cat <<'DONE'
 
-Ready. The full run takes a little over 3 hours; tmux keeps it going when you disconnect:
+Ready. The full run takes about 3.5 hours; tmux keeps it going when you disconnect:
 
   tmux new -s bench
   . ./bench.env && ./cli/lbench run --runs 3 --concurrency 64
