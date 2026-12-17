@@ -12,21 +12,25 @@ queries and a PHP-FPM with 5 workers. This one is built from the feedback on it.
 **The full report, with charts: https://irfanm96.github.io/laravel-php-go-rust-bench-v2/**
 (the pages and the raw numbers are in [`docs/`](docs)).
 
-Compared with Laravel on PHP-FPM, requests per second, lowest and highest result over four AWS servers:
+Compared with Laravel on PHP-FPM, requests per second, lowest and highest result over the t3.small,
+m8g.medium and t3.xlarge (the t3.large is left out, see below):
 
 | | Pages | API reads | API writes | Mixed traffic |
 |---|---:|---:|---:|---:|
-| Laravel · FrankenPHP | 1.3–1.8× | 1.5–2.0× | 0.9–1.9× | 1.5–1.8× |
-| Laravel · Swoole | 1.3–1.6× | 1.5–1.9× | 1.3–1.6× | 1.3–1.7× |
-| Laravel · RoadRunner | 1.0–1.3× | 1.2–1.4× | 1.0–1.3× | 1.0–1.3× |
-| Symfony · PHP-FPM | 2.3–2.8× | 2.6–3.4× | 1.8–3.0× | 2.2–3.0× |
-| Laravel for Go | 9.1–14× | 17–23× | 3.1–6.3× | 7.3–14× |
-| Laravel for Rust | 12–16× | 25–29× | 3.7–8.1× | 9.0–16× |
+| Laravel · FrankenPHP | 1.5–1.8× | 1.9–2.0× | 0.9–1.9× | 1.5–1.8× |
+| Laravel · Swoole | 1.3–1.5× | 1.5–1.7× | 1.3–1.6× | 1.3–1.4× |
+| Laravel · RoadRunner | 1.0–1.2× | 1.2–1.3× | 1.0–1.2× | 1.0–1.2× |
+| Symfony · PHP-FPM | 2.3–2.8× | 2.6–3.1× | 1.8–2.3× | 2.2–2.8× |
+| Laravel for Go | 9.1–12× | 17–20× | 3.1–4.0× | 7.3–12× |
+| Laravel for Rust | 12–15× | 25–27× | 3.7–4.9× | 9.0–14× |
 
-- **Go and Rust handled the most requests** when the application server was the limit: 9–16 times as many pages.
+- **Go and Rust handled the most requests** when the application server was the limit: 9–15 times as many pages, and
+  3–5 times as many orders placed.
 - **Octane increased Laravel's throughput by a smaller amount.** FrankenPHP and Swoole were ahead of RoadRunner, which
   also used the most memory.
 - **Symfony was the fastest PHP application,** on PHP-FPM, without Octane.
+- **Go and Rust were not better at everything.** While a slow database query ran next to fast pages, their slowest fast
+  pages took longer than Laravel's on PHP-FPM.
 - **A slow database query limited all applications equally.** The heaviest sales report (`sales_live`) reached about 8 requests per second in every
   application.
 
@@ -50,13 +54,16 @@ How these numbers were measured:
   the same zone, reached over private addresses. Internet delay is left out, and neither used the application server's
   CPU. The time queries take is still in every number.
 - **64 clients, 15 seconds of warm-up, 30 seconds per scenario, one run per server.** Differences of about 10% mean nothing.
-- The servers were deployed with a deployment tool, not with the scripts in `deploy/`.
+- The servers were set up with a deployment tool, with 10–80 workers and HTTPS, not with the scripts in `deploy/` (50
+  workers, plain HTTP). OPcache was in production mode and `php artisan optimize` had run. Go and Rust could open as many
+  database connections as there were PHP workers.
 
 Keep in mind:
 
-- **Don't compare the t3.large with the other servers.** It was slower than the smaller t3.small, most likely because
-  its physical host was busy; we did not measure that at the time. Rust was measured there in a separate run a few hours
-  later.
+- **The t3.large is left out of the ranges.** It was slower than the smaller t3.small, and we don't know why. Compare the
+  applications there only with each other. Rust was measured there in a separate run a few hours later.
+- **p99 is a rough size, not a ranking.** When Laravel on PHP-FPM was repeated on the t3.large, its median at 200 requests
+  per second stayed at 14 ms and its p99 went from 62 to 536 ms.
 - **FrankenPHP's writes on the m8g.medium (0.9×) come from a default.** On one CPU, Go runs code on one thread. With
   `GOMAXPROCS=4` it handled 44–66% more writes in a separate check.
 - **The database limits the fastest results:** on the t3.xlarge, Go and Rust both stopped at about 2,900 searches per
@@ -80,7 +87,7 @@ Keep in mind:
 | Requests in flight when a test ended were dropped, which hid the slowest ones | They are waited for and counted |
 
 In [v1](https://irfanm96.github.io/laravel-php-go-rust-bench/results.html), Go and Rust were only 4–10% ahead of PHP
-overall, because the network and the database set the limit. Over the same ten scenarios they were 9–17 times as fast
+overall, because the network and the database set the limit. Over the same ten scenarios they were 9–15 times as fast
 here. Don't compare the requests per second of the two versions directly: the load, the queries and the database server
 all changed.
 

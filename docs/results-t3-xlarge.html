@@ -11,7 +11,7 @@ dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px;margin:
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:18px 20px}.card+.card{margin-top:14px}.two>.card+.card{margin-top:0}.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}.d{font-size:14px;color:var(--soft);margin:3px 0 14px}
 .win{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px 9px;font-size:13.5px;color:var(--soft)}.win .chip{font-weight:600;color:var(--text)}
 .chip{font-weight:700}.win.none{background:var(--track);color:var(--soft)}.win i{box-shadow:0 0 0 1.5px #fff}
-.chip{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}.chip i{width:10px;height:10px;border-radius:99px;flex:none}.score table{table-layout:fixed}.score td,.score tbody th{vertical-align:top}.score .chip{font-weight:600;margin-right:10px}.score small{display:block;font-size:13px;color:var(--soft);margin-top:3px}
+.chip{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}.chip i{width:10px;height:10px;border-radius:99px;flex:none}.score table{table-layout:fixed}.score td,.score tbody th{vertical-align:top}.score .chip{font-weight:600;margin-right:10px}.one{display:block;white-space:nowrap}.score small{display:block;font-size:13px;color:var(--soft);margin-top:3px}
 .b{display:grid;grid-template-columns:158px 1fr 62px;gap:10px;align-items:center;font-size:14px;padding:4px 8px;margin:0 -8px;border-radius:8px;outline-offset:2px}.t{display:block}.t i{display:block;height:14px;min-width:2px;border-radius:0 4px 4px 0}.b:hover,.p:not(.h):hover{background:var(--track)}.w{background:var(--band);font-weight:600}
 .v,.n{text-align:right;font-variant-numeric:tabular-nums}.s-php{background:var(--php)}.s-frankenphp{background:var(--frankenphp)}.s-swoole{background:var(--swoole)}.s-roadrunner{background:var(--roadrunner)}.s-symfony{background:var(--symfony)}.s-go{background:var(--go)}.s-rust{background:var(--rust)}
 .p{display:grid;grid-template-columns:150px repeat(3,minmax(0,1fr));gap:12px;align-items:center;font-size:14px;padding:4px 8px;margin:0 -8px;border-radius:8px;outline-offset:2px}.h{color:var(--soft);font-size:13px;font-weight:600}.m{display:grid;grid-template-columns:1fr 40px;gap:5px;align-items:center}.key{font-size:15px;color:var(--soft);margin:0 0 16px}.key b{color:var(--text)}
@@ -32,9 +32,9 @@ footer{background:var(--band);margin-top:88px;padding-block:34px;font-size:15px;
 1.40× Laravel on PHP-FPM"><span class="l">Laravel · Swoole</span><span class="t"><i class="s-swoole" style="width:11.88%"></i></span><span class="v">1.4×</span></div><div class="b" tabindex="0" data-tip="Laravel · RoadRunner
 1.15× Laravel on PHP-FPM"><span class="l">Laravel · RoadRunner</span><span class="t"><i class="s-roadrunner" style="width:9.76%"></i></span><span class="v">1.2×</span></div><div class="b" tabindex="0" data-tip="Laravel · PHP-FPM
 1.00× Laravel on PHP-FPM"><span class="l">Laravel · PHP-FPM</span><span class="t"><i class="s-php" style="width:8.48%"></i></span><span class="v">1.0×</span></div></div></section>
-<section><h2>Best result per category</h2><p class="sub">Results within 10% of the best are listed together, because a gap that small is not meaningful with one run.</p><div class="card score"><div class="scroll"><table><thead><tr><th scope="col"></th><th scope="col">Best result</th><th scope="col">Best PHP application</th></tr></thead><tbody><tr><th scope="row">Pages, requests per second</th><td><span class="chip"><i class="s-rust"></i>Rust</span></td><td><span class="chip"><i class="s-symfony"></i>Symfony</span></td></tr><tr><th scope="row">API reads, requests per second</th><td><span class="chip"><i class="s-rust"></i>Rust</span></td><td><span class="chip"><i class="s-symfony"></i>Symfony</span></td></tr><tr><th scope="row">API writes, requests per second</th><td><span class="chip"><i class="s-rust"></i>Rust</span></td><td><span class="chip"><i class="s-symfony"></i>Symfony</span><span class="chip"><i class="s-frankenphp"></i>FrankenPHP</span></td></tr><tr><th scope="row">Mixed traffic, requests per second</th><td><span class="chip"><i class="s-rust"></i>Rust</span></td><td><span class="chip"><i class="s-symfony"></i>Symfony</span></td></tr><tr><th scope="row">p99 at full load</th><td><span class="chip"><i class="s-rust"></i>Rust</span></td><td><span class="chip"><i class="s-symfony"></i>Symfony</span></td></tr><tr><th scope="row">p99 at 200 requests per second</th><td><span class="chip"><i class="s-rust"></i>Rust</span><span class="chip"><i class="s-go"></i>Go</span></td><td><span class="chip"><i class="s-swoole"></i>Swoole</span><span class="chip"><i class="s-frankenphp"></i>FrankenPHP</span><span class="chip"><i class="s-symfony"></i>Symfony</span></td></tr><tr><th scope="row">CPU time per page</th><td><span class="chip"><i class="s-rust"></i>Rust</span></td><td><span class="chip"><i class="s-symfony"></i>Symfony</span></td></tr><tr><th scope="row">Memory</th><td><span class="chip"><i class="s-go"></i>Go</span></td><td><span class="chip"><i class="s-symfony"></i>Symfony</span></td></tr></tbody></table></div></div></section>
+<section><h2>Best result per category</h2><p class="sub">Results within 10% of the best are listed together, because a gap that small is not meaningful with one run.</p><div class="card score"><div class="scroll"><table><thead><tr><th scope="col"></th><th scope="col">Best result</th><th scope="col">Best PHP application</th></tr></thead><tbody><tr><th scope="row">Pages, requests per second</th><td><span class="chip"><i class="s-rust"></i>Rust</span></td><td><span class="chip"><i class="s-symfony"></i>Symfony</span></td></tr><tr><th scope="row">API reads, requests per second</th><td><span class="chip"><i class="s-rust"></i>Rust</span></td><td><span class="chip"><i class="s-symfony"></i>Symfony</span></td></tr><tr><th scope="row">API writes, requests per second</th><td><span class="chip"><i class="s-rust"></i>Rust</span></td><td><span class="chip"><i class="s-symfony"></i>Symfony</span><span class="chip"><i class="s-frankenphp"></i>FrankenPHP</span></td></tr><tr><th scope="row">Mixed traffic, requests per second</th><td><span class="chip"><i class="s-rust"></i>Rust</span></td><td><span class="chip"><i class="s-symfony"></i>Symfony</span></td></tr><tr><th scope="row">Median response time at full load</th><td><span class="chip"><i class="s-rust"></i>Rust</span></td><td><span class="chip"><i class="s-symfony"></i>Symfony</span></td></tr><tr><th scope="row">Median response time at 200 requests per second</th><td><span class="chip"><i class="s-rust"></i>Rust</span><span class="chip"><i class="s-go"></i>Go</span></td><td><span class="chip"><i class="s-swoole"></i>Swoole</span><span class="chip"><i class="s-frankenphp"></i>FrankenPHP</span><span class="chip"><i class="s-symfony"></i>Symfony</span></td></tr><tr><th scope="row">CPU time per page</th><td><span class="chip"><i class="s-rust"></i>Rust</span></td><td><span class="chip"><i class="s-symfony"></i>Symfony</span></td></tr><tr><th scope="row">Memory</th><td><span class="chip"><i class="s-go"></i>Go</span></td><td><span class="chip"><i class="s-symfony"></i>Symfony</span></td></tr></tbody></table></div></div></section>
 <section><h2>All kinds of requests, compared with Laravel on PHP-FPM</h2><p class="sub">Requests per second, geometric mean over each group's scenarios. Higher is faster.</p><div class="card"><div class="scroll"><table><thead><tr><th scope="col"></th><th scope="col" class=num>Laravel · PHP-FPM</th><th scope="col" class=num>Laravel · FrankenPHP</th><th scope="col" class=num>Laravel · Swoole</th><th scope="col" class=num>Laravel · RoadRunner</th><th scope="col" class=num>Symfony · PHP-FPM</th><th scope="col" class=num>Laravel for Go</th><th scope="col" class=num>Laravel for Rust</th></tr></thead><tbody><tr><th scope="row">No database</th><td class="num">1.00×</td><td class="num">1.61×</td><td class="num">1.38×</td><td class="num">1.13×</td><td class="num">2.38×</td><td class="num">11.15×</td><td class="num">20.76×</td></tr><tr><th scope="row">Pages</th><td class="num">1.00×</td><td class="num">1.75×</td><td class="num">1.40×</td><td class="num">1.15×</td><td class="num">2.63×</td><td class="num">9.12×</td><td class="num">11.79×</td></tr><tr><th scope="row">API reads</th><td class="num">1.00×</td><td class="num">1.96×</td><td class="num">1.58×</td><td class="num">1.26×</td><td class="num">2.80×</td><td class="num">16.66×</td><td class="num">24.74×</td></tr><tr><th scope="row">API writes</th><td class="num">1.00×</td><td class="num">1.78×</td><td class="num">1.42×</td><td class="num">1.16×</td><td class="num">1.82×</td><td class="num">3.14×</td><td class="num">3.72×</td></tr><tr><th scope="row">Mixed traffic</th><td class="num">1.00×</td><td class="num">1.78×</td><td class="num">1.41×</td><td class="num">1.16×</td><td class="num">2.61×</td><td class="num">7.30×</td><td class="num">9.04×</td></tr></tbody></table></div></div></section>
-<section><h2>Scenario by scenario</h2><p class="sub">On the left how many requests per second, on the right how long they took, with 64 clients sending nonstop. Hover over or focus a row for more.</p><p class="key"><b>p50</b> half of the requests were faster · <b>p95</b> 95% were faster · <b>p99</b> 99% were faster. Shorter is better. Sorted by p99, and each chart has its own scale.</p><div class="card"><div class="head"><h3>up</h3><span class="win">Best: <span class="chip"><i class="s-rust"></i>Rust</span></span></div><p class="d">Plain text: the framework and network floor</p><div class="pair"><div><h4>Requests per second</h4><div class="b w" tabindex="0" data-tip="Laravel for Rust
+<section><h2>Scenario by scenario</h2><p class="sub">On the left how many requests per second, on the right how long they took, with 64 clients sending nonstop. Hover over or focus a row for more.</p><p class="key"><b>p50</b> half of the requests were faster · <b>p95</b> 95% were faster · <b>p99</b> 99% were faster. Shorter is better. Sorted by p50, the median; each chart has its own scale. p99 varies a lot between runs, so read it as a rough size.</p><div class="card"><div class="head"><h3>up</h3><span class="win">Best: <span class="chip"><i class="s-rust"></i>Rust</span></span></div><p class="d">Plain text: the framework and network floor</p><div class="pair"><div><h4>Requests per second</h4><div class="b w" tabindex="0" data-tip="Laravel for Rust
 31,592 requests/s
 Server CPU 97%
 Memory 27 MB"><span class="l">Laravel for Rust</span><span class="t"><i class="s-rust" style="width:100.00%"></i></span><span class="v">31,592</span></div><div class="b" tabindex="0" data-tip="Laravel for Go
@@ -75,12 +75,7 @@ p50 39 ms
 p90 54 ms
 p95 58 ms
 p99 68 ms
-Slowest 106 ms"><span class="l">Laravel · FrankenPHP</span><span class="m"><span class="t"><i class="s-frankenphp" style="width:27.93%"></i></span><span class="n">39</span></span><span class="m"><span class="t"><i class="s-frankenphp" style="width:41.90%"></i></span><span class="n">58</span></span><span class="m"><span class="t"><i class="s-frankenphp" style="width:49.00%"></i></span><span class="n">68</span></span></div><div class="p" tabindex="0" data-tip="Laravel · PHP-FPM
-p50 70 ms
-p90 105 ms
-p95 115 ms
-p99 132 ms
-Slowest 204 ms"><span class="l">Laravel · PHP-FPM</span><span class="m"><span class="t"><i class="s-php" style="width:49.93%"></i></span><span class="n">70</span></span><span class="m"><span class="t"><i class="s-php" style="width:82.74%"></i></span><span class="n">115</span></span><span class="m"><span class="t"><i class="s-php" style="width:95.09%"></i></span><span class="n">132</span></span></div><div class="p" tabindex="0" data-tip="Laravel · Swoole
+Slowest 106 ms"><span class="l">Laravel · FrankenPHP</span><span class="m"><span class="t"><i class="s-frankenphp" style="width:27.93%"></i></span><span class="n">39</span></span><span class="m"><span class="t"><i class="s-frankenphp" style="width:41.90%"></i></span><span class="n">58</span></span><span class="m"><span class="t"><i class="s-frankenphp" style="width:49.00%"></i></span><span class="n">68</span></span></div><div class="p" tabindex="0" data-tip="Laravel · Swoole
 p50 40 ms
 p90 87 ms
 p95 104 ms
@@ -90,7 +85,12 @@ p50 56 ms
 p90 98 ms
 p95 112 ms
 p99 139 ms
-Slowest 291 ms"><span class="l">Laravel · RoadRunner</span><span class="m"><span class="t"><i class="s-roadrunner" style="width:40.18%"></i></span><span class="n">56</span></span><span class="m"><span class="t"><i class="s-roadrunner" style="width:80.36%"></i></span><span class="n">112</span></span><span class="m"><span class="t"><i class="s-roadrunner" style="width:100.00%"></i></span><span class="n">139</span></span></div></div></div><p class="say">Most requests: Laravel for Rust, 36.2× Laravel on PHP-FPM. Best PHP application: Symfony · PHP-FPM, 3.2×. The server's CPU was (almost) fully used with every application.</p></div><div class="card"><div class="head"><h3>catalog</h3><span class="win">Best: <span class="chip"><i class="s-rust"></i>Rust</span></span></div><p class="d">500 products filtered and sorted in memory</p><div class="pair"><div><h4>Requests per second</h4><div class="b w" tabindex="0" data-tip="Laravel for Rust
+Slowest 291 ms"><span class="l">Laravel · RoadRunner</span><span class="m"><span class="t"><i class="s-roadrunner" style="width:40.18%"></i></span><span class="n">56</span></span><span class="m"><span class="t"><i class="s-roadrunner" style="width:80.36%"></i></span><span class="n">112</span></span><span class="m"><span class="t"><i class="s-roadrunner" style="width:100.00%"></i></span><span class="n">139</span></span></div><div class="p" tabindex="0" data-tip="Laravel · PHP-FPM
+p50 70 ms
+p90 105 ms
+p95 115 ms
+p99 132 ms
+Slowest 204 ms"><span class="l">Laravel · PHP-FPM</span><span class="m"><span class="t"><i class="s-php" style="width:49.93%"></i></span><span class="n">70</span></span><span class="m"><span class="t"><i class="s-php" style="width:82.74%"></i></span><span class="n">115</span></span><span class="m"><span class="t"><i class="s-php" style="width:95.09%"></i></span><span class="n">132</span></span></div></div></div><p class="say">Most requests: Laravel for Rust, 36.2× Laravel on PHP-FPM. Best PHP application: Symfony · PHP-FPM, 3.2×. The server's CPU was (almost) fully used with every application.</p></div><div class="card"><div class="head"><h3>catalog</h3><span class="win">Best: <span class="chip"><i class="s-rust"></i>Rust</span></span></div><p class="d">500 products filtered and sorted in memory</p><div class="pair"><div><h4>Requests per second</h4><div class="b w" tabindex="0" data-tip="Laravel for Rust
 6,701 requests/s
 Server CPU 100%
 Memory 33 MB"><span class="l">Laravel for Rust</span><span class="t"><i class="s-rust" style="width:100.00%"></i></span><span class="v">6,701</span></div><div class="b" tabindex="0" data-tip="Laravel for Go
@@ -131,22 +131,22 @@ p50 80 ms
 p90 110 ms
 p95 119 ms
 p99 139 ms
-Slowest 186 ms"><span class="l">Laravel · FrankenPHP</span><span class="m"><span class="t"><i class="s-frankenphp" style="width:32.45%"></i></span><span class="n">80</span></span><span class="m"><span class="t"><i class="s-frankenphp" style="width:48.06%"></i></span><span class="n">119</span></span><span class="m"><span class="t"><i class="s-frankenphp" style="width:56.09%"></i></span><span class="n">139</span></span></div><div class="p" tabindex="0" data-tip="Laravel · PHP-FPM
-p50 116 ms
-p90 153 ms
-p95 163 ms
-p99 192 ms
-Slowest 550 ms"><span class="l">Laravel · PHP-FPM</span><span class="m"><span class="t"><i class="s-php" style="width:46.88%"></i></span><span class="n">116</span></span><span class="m"><span class="t"><i class="s-php" style="width:65.66%"></i></span><span class="n">163</span></span><span class="m"><span class="t"><i class="s-php" style="width:77.24%"></i></span><span class="n">192</span></span></div><div class="p" tabindex="0" data-tip="Laravel · RoadRunner
-p50 104 ms
-p90 154 ms
-p95 171 ms
-p99 204 ms
-Slowest 332 ms"><span class="l">Laravel · RoadRunner</span><span class="m"><span class="t"><i class="s-roadrunner" style="width:41.96%"></i></span><span class="n">104</span></span><span class="m"><span class="t"><i class="s-roadrunner" style="width:68.96%"></i></span><span class="n">171</span></span><span class="m"><span class="t"><i class="s-roadrunner" style="width:82.07%"></i></span><span class="n">204</span></span></div><div class="p" tabindex="0" data-tip="Laravel · Swoole
+Slowest 186 ms"><span class="l">Laravel · FrankenPHP</span><span class="m"><span class="t"><i class="s-frankenphp" style="width:32.45%"></i></span><span class="n">80</span></span><span class="m"><span class="t"><i class="s-frankenphp" style="width:48.06%"></i></span><span class="n">119</span></span><span class="m"><span class="t"><i class="s-frankenphp" style="width:56.09%"></i></span><span class="n">139</span></span></div><div class="p" tabindex="0" data-tip="Laravel · Swoole
 p50 86 ms
 p90 151 ms
 p95 183 ms
 p99 248 ms
-Slowest 334 ms"><span class="l">Laravel · Swoole</span><span class="m"><span class="t"><i class="s-swoole" style="width:34.61%"></i></span><span class="n">86</span></span><span class="m"><span class="t"><i class="s-swoole" style="width:73.62%"></i></span><span class="n">183</span></span><span class="m"><span class="t"><i class="s-swoole" style="width:100.00%"></i></span><span class="n">248</span></span></div></div></div><p class="say">Most requests: Laravel for Rust, 11.9× Laravel on PHP-FPM. Best PHP application: Symfony · PHP-FPM, 1.8×. The server's CPU was (almost) fully used with every application.</p></div><div class="card"><div class="head"><h3>dashboard</h3><span class="win">Best: <span class="chip"><i class="s-rust"></i>Rust</span></span></div><p class="d">Stored totals and the latest 10 orders</p><div class="pair"><div><h4>Requests per second</h4><div class="b w" tabindex="0" data-tip="Laravel for Rust
+Slowest 334 ms"><span class="l">Laravel · Swoole</span><span class="m"><span class="t"><i class="s-swoole" style="width:34.61%"></i></span><span class="n">86</span></span><span class="m"><span class="t"><i class="s-swoole" style="width:73.62%"></i></span><span class="n">183</span></span><span class="m"><span class="t"><i class="s-swoole" style="width:100.00%"></i></span><span class="n">248</span></span></div><div class="p" tabindex="0" data-tip="Laravel · RoadRunner
+p50 104 ms
+p90 154 ms
+p95 171 ms
+p99 204 ms
+Slowest 332 ms"><span class="l">Laravel · RoadRunner</span><span class="m"><span class="t"><i class="s-roadrunner" style="width:41.96%"></i></span><span class="n">104</span></span><span class="m"><span class="t"><i class="s-roadrunner" style="width:68.96%"></i></span><span class="n">171</span></span><span class="m"><span class="t"><i class="s-roadrunner" style="width:82.07%"></i></span><span class="n">204</span></span></div><div class="p" tabindex="0" data-tip="Laravel · PHP-FPM
+p50 116 ms
+p90 153 ms
+p95 163 ms
+p99 192 ms
+Slowest 550 ms"><span class="l">Laravel · PHP-FPM</span><span class="m"><span class="t"><i class="s-php" style="width:46.88%"></i></span><span class="n">116</span></span><span class="m"><span class="t"><i class="s-php" style="width:65.66%"></i></span><span class="n">163</span></span><span class="m"><span class="t"><i class="s-php" style="width:77.24%"></i></span><span class="n">192</span></span></div></div></div><p class="say">Most requests: Laravel for Rust, 11.9× Laravel on PHP-FPM. Best PHP application: Symfony · PHP-FPM, 1.8×. The server's CPU was (almost) fully used with every application.</p></div><div class="card"><div class="head"><h3>dashboard</h3><span class="win">Best: <span class="chip"><i class="s-rust"></i>Rust</span></span></div><p class="d">Stored totals and the latest 10 orders</p><div class="pair"><div><h4>Requests per second</h4><div class="b w" tabindex="0" data-tip="Laravel for Rust
 11,060 requests/s
 Server CPU 98%
 Memory 28 MB"><span class="l">Laravel for Rust</span><span class="t"><i class="s-rust" style="width:100.00%"></i></span><span class="v">11,060</span></div><div class="b" tabindex="0" data-tip="Laravel for Go
@@ -192,17 +192,17 @@ p50 67 ms
 p90 87 ms
 p95 94 ms
 p99 116 ms
-Slowest 223 ms"><span class="l">Laravel · Swoole</span><span class="m"><span class="t"><i class="s-swoole" style="width:45.40%"></i></span><span class="n">67</span></span><span class="m"><span class="t"><i class="s-swoole" style="width:64.07%"></i></span><span class="n">94</span></span><span class="m"><span class="t"><i class="s-swoole" style="width:78.63%"></i></span><span class="n">116</span></span></div><div class="p" tabindex="0" data-tip="Laravel · PHP-FPM
-p50 93 ms
-p90 111 ms
-p95 117 ms
-p99 129 ms
-Slowest 339 ms"><span class="l">Laravel · PHP-FPM</span><span class="m"><span class="t"><i class="s-php" style="width:63.30%"></i></span><span class="n">93</span></span><span class="m"><span class="t"><i class="s-php" style="width:79.55%"></i></span><span class="n">117</span></span><span class="m"><span class="t"><i class="s-php" style="width:87.81%"></i></span><span class="n">129</span></span></div><div class="p" tabindex="0" data-tip="Laravel · RoadRunner
+Slowest 223 ms"><span class="l">Laravel · Swoole</span><span class="m"><span class="t"><i class="s-swoole" style="width:45.40%"></i></span><span class="n">67</span></span><span class="m"><span class="t"><i class="s-swoole" style="width:64.07%"></i></span><span class="n">94</span></span><span class="m"><span class="t"><i class="s-swoole" style="width:78.63%"></i></span><span class="n">116</span></span></div><div class="p" tabindex="0" data-tip="Laravel · RoadRunner
 p50 82 ms
 p90 110 ms
 p95 120 ms
 p99 147 ms
-Slowest 243 ms"><span class="l">Laravel · RoadRunner</span><span class="m"><span class="t"><i class="s-roadrunner" style="width:55.58%"></i></span><span class="n">82</span></span><span class="m"><span class="t"><i class="s-roadrunner" style="width:81.57%"></i></span><span class="n">120</span></span><span class="m"><span class="t"><i class="s-roadrunner" style="width:100.00%"></i></span><span class="n">147</span></span></div></div></div><p class="say">Most requests: Laravel for Rust, 16.2× Laravel on PHP-FPM. Best PHP application: Symfony · PHP-FPM, 2.7×. The server's CPU was (almost) fully used with every application.</p></div><div class="card"><div class="head"><h3>products</h3><span class="win">Best: <span class="chip"><i class="s-rust"></i>Rust</span></span></div><p class="d">25 products after any point in the list</p><div class="pair"><div><h4>Requests per second</h4><div class="b w" tabindex="0" data-tip="Laravel for Rust
+Slowest 243 ms"><span class="l">Laravel · RoadRunner</span><span class="m"><span class="t"><i class="s-roadrunner" style="width:55.58%"></i></span><span class="n">82</span></span><span class="m"><span class="t"><i class="s-roadrunner" style="width:81.57%"></i></span><span class="n">120</span></span><span class="m"><span class="t"><i class="s-roadrunner" style="width:100.00%"></i></span><span class="n">147</span></span></div><div class="p" tabindex="0" data-tip="Laravel · PHP-FPM
+p50 93 ms
+p90 111 ms
+p95 117 ms
+p99 129 ms
+Slowest 339 ms"><span class="l">Laravel · PHP-FPM</span><span class="m"><span class="t"><i class="s-php" style="width:63.30%"></i></span><span class="n">93</span></span><span class="m"><span class="t"><i class="s-php" style="width:79.55%"></i></span><span class="n">117</span></span><span class="m"><span class="t"><i class="s-php" style="width:87.81%"></i></span><span class="n">129</span></span></div></div></div><p class="say">Most requests: Laravel for Rust, 16.2× Laravel on PHP-FPM. Best PHP application: Symfony · PHP-FPM, 2.7×. The server's CPU was (almost) fully used with every application.</p></div><div class="card"><div class="head"><h3>products</h3><span class="win">Best: <span class="chip"><i class="s-rust"></i>Rust</span></span></div><p class="d">25 products after any point in the list</p><div class="pair"><div><h4>Requests per second</h4><div class="b w" tabindex="0" data-tip="Laravel for Rust
 7,271 requests/s
 Server CPU 85%
 Memory 30 MB"><span class="l">Laravel for Rust</span><span class="t"><i class="s-rust" style="width:100.00%"></i></span><span class="v">7,271</span></div><div class="b" tabindex="0" data-tip="Laravel for Go
@@ -248,17 +248,17 @@ p50 72 ms
 p90 93 ms
 p95 100 ms
 p99 118 ms
-Slowest 209 ms"><span class="l">Laravel · Swoole</span><span class="m"><span class="t"><i class="s-swoole" style="width:48.02%"></i></span><span class="n">72</span></span><span class="m"><span class="t"><i class="s-swoole" style="width:67.08%"></i></span><span class="n">100</span></span><span class="m"><span class="t"><i class="s-swoole" style="width:78.99%"></i></span><span class="n">118</span></span></div><div class="p" tabindex="0" data-tip="Laravel · PHP-FPM
-p50 96 ms
-p90 116 ms
-p95 123 ms
-p99 142 ms
-Slowest 296 ms"><span class="l">Laravel · PHP-FPM</span><span class="m"><span class="t"><i class="s-php" style="width:64.49%"></i></span><span class="n">96</span></span><span class="m"><span class="t"><i class="s-php" style="width:82.40%"></i></span><span class="n">123</span></span><span class="m"><span class="t"><i class="s-php" style="width:95.31%"></i></span><span class="n">142</span></span></div><div class="p" tabindex="0" data-tip="Laravel · RoadRunner
+Slowest 209 ms"><span class="l">Laravel · Swoole</span><span class="m"><span class="t"><i class="s-swoole" style="width:48.02%"></i></span><span class="n">72</span></span><span class="m"><span class="t"><i class="s-swoole" style="width:67.08%"></i></span><span class="n">100</span></span><span class="m"><span class="t"><i class="s-swoole" style="width:78.99%"></i></span><span class="n">118</span></span></div><div class="p" tabindex="0" data-tip="Laravel · RoadRunner
 p50 86 ms
 p90 115 ms
 p95 125 ms
 p99 149 ms
-Slowest 218 ms"><span class="l">Laravel · RoadRunner</span><span class="m"><span class="t"><i class="s-roadrunner" style="width:57.54%"></i></span><span class="n">86</span></span><span class="m"><span class="t"><i class="s-roadrunner" style="width:83.84%"></i></span><span class="n">125</span></span><span class="m"><span class="t"><i class="s-roadrunner" style="width:100.00%"></i></span><span class="n">149</span></span></div></div></div><p class="say">Most requests: Laravel for Rust, 11.1× Laravel on PHP-FPM. Best PHP application: Symfony · PHP-FPM, 2.5×. The server still had CPU to spare with Laravel for Go (83%), Laravel for Rust (85%), so something else was the limit there.</p></div><div class="card"><div class="head"><h3>search</h3><span class="win">Best: <span class="chip"><i class="s-rust"></i>Rust</span><span class="chip"><i class="s-go"></i>Go</span></span></div><p class="d">Product name prefix search</p><div class="pair"><div><h4>Requests per second</h4><div class="b w" tabindex="0" data-tip="Laravel for Rust
+Slowest 218 ms"><span class="l">Laravel · RoadRunner</span><span class="m"><span class="t"><i class="s-roadrunner" style="width:57.54%"></i></span><span class="n">86</span></span><span class="m"><span class="t"><i class="s-roadrunner" style="width:83.84%"></i></span><span class="n">125</span></span><span class="m"><span class="t"><i class="s-roadrunner" style="width:100.00%"></i></span><span class="n">149</span></span></div><div class="p" tabindex="0" data-tip="Laravel · PHP-FPM
+p50 96 ms
+p90 116 ms
+p95 123 ms
+p99 142 ms
+Slowest 296 ms"><span class="l">Laravel · PHP-FPM</span><span class="m"><span class="t"><i class="s-php" style="width:64.49%"></i></span><span class="n">96</span></span><span class="m"><span class="t"><i class="s-php" style="width:82.40%"></i></span><span class="n">123</span></span><span class="m"><span class="t"><i class="s-php" style="width:95.31%"></i></span><span class="n">142</span></span></div></div></div><p class="say">Most requests: Laravel for Rust, 11.1× Laravel on PHP-FPM. Best PHP application: Symfony · PHP-FPM, 2.5×. The server still had CPU to spare with Laravel for Go (83%), Laravel for Rust (85%), so something else was the limit there.</p></div><div class="card"><div class="head"><h3>search</h3><span class="win">Best: <span class="chip"><i class="s-rust"></i>Rust</span><span class="chip"><i class="s-go"></i>Go</span></span></div><p class="d">Product name prefix search</p><div class="pair"><div><h4>Requests per second</h4><div class="b w" tabindex="0" data-tip="Laravel for Rust
 2,912 requests/s
 Server CPU 34%
 Memory 30 MB"><span class="l">Laravel for Rust</span><span class="t"><i class="s-rust" style="width:100.00%"></i></span><span class="v">2,912</span></div><div class="b w" tabindex="0" data-tip="Laravel for Go
@@ -279,17 +279,17 @@ Server CPU 100%
 Memory 3,545 MB"><span class="l">Laravel · RoadRunner</span><span class="t"><i class="s-roadrunner" style="width:26.24%"></i></span><span class="v">764</span></div><div class="b" tabindex="0" data-tip="Laravel · PHP-FPM
 669 requests/s
 Server CPU 100%
-Memory 182 MB"><span class="l">Laravel · PHP-FPM</span><span class="t"><i class="s-php" style="width:22.97%"></i></span><span class="v">669</span></div></div><div><h4>Response time in ms (s: seconds)</h4><div class="p h"><span></span><span>p50</span><span>p95</span><span>p99</span></div><div class="p w" tabindex="0" data-tip="Laravel for Go
-p50 23 ms
-p90 29 ms
-p95 32 ms
-p99 45 ms
-Slowest 148 ms"><span class="l">Laravel for Go</span><span class="m"><span class="t"><i class="s-go" style="width:15.42%"></i></span><span class="n">23</span></span><span class="m"><span class="t"><i class="s-go" style="width:21.48%"></i></span><span class="n">32</span></span><span class="m"><span class="t"><i class="s-go" style="width:30.24%"></i></span><span class="n">45</span></span></div><div class="p" tabindex="0" data-tip="Laravel for Rust
+Memory 182 MB"><span class="l">Laravel · PHP-FPM</span><span class="t"><i class="s-php" style="width:22.97%"></i></span><span class="v">669</span></div></div><div><h4>Response time in ms (s: seconds)</h4><div class="p h"><span></span><span>p50</span><span>p95</span><span>p99</span></div><div class="p w" tabindex="0" data-tip="Laravel for Rust
 p50 22 ms
 p90 29 ms
 p95 33 ms
 p99 54 ms
-Slowest 307 ms"><span class="l">Laravel for Rust</span><span class="m"><span class="t"><i class="s-rust" style="width:15.01%"></i></span><span class="n">22</span></span><span class="m"><span class="t"><i class="s-rust" style="width:22.05%"></i></span><span class="n">33</span></span><span class="m"><span class="t"><i class="s-rust" style="width:35.95%"></i></span><span class="n">54</span></span></div><div class="p" tabindex="0" data-tip="Symfony · PHP-FPM
+Slowest 307 ms"><span class="l">Laravel for Rust</span><span class="m"><span class="t"><i class="s-rust" style="width:15.01%"></i></span><span class="n">22</span></span><span class="m"><span class="t"><i class="s-rust" style="width:22.05%"></i></span><span class="n">33</span></span><span class="m"><span class="t"><i class="s-rust" style="width:35.95%"></i></span><span class="n">54</span></span></div><div class="p w" tabindex="0" data-tip="Laravel for Go
+p50 23 ms
+p90 29 ms
+p95 32 ms
+p99 45 ms
+Slowest 148 ms"><span class="l">Laravel for Go</span><span class="m"><span class="t"><i class="s-go" style="width:15.42%"></i></span><span class="n">23</span></span><span class="m"><span class="t"><i class="s-go" style="width:21.48%"></i></span><span class="n">32</span></span><span class="m"><span class="t"><i class="s-go" style="width:30.24%"></i></span><span class="n">45</span></span></div><div class="p" tabindex="0" data-tip="Symfony · PHP-FPM
 p50 36 ms
 p90 55 ms
 p95 61 ms
@@ -304,17 +304,17 @@ p50 68 ms
 p90 90 ms
 p95 98 ms
 p99 123 ms
-Slowest 218 ms"><span class="l">Laravel · Swoole</span><span class="m"><span class="t"><i class="s-swoole" style="width:45.68%"></i></span><span class="n">68</span></span><span class="m"><span class="t"><i class="s-swoole" style="width:65.87%"></i></span><span class="n">98</span></span><span class="m"><span class="t"><i class="s-swoole" style="width:82.32%"></i></span><span class="n">123</span></span></div><div class="p" tabindex="0" data-tip="Laravel · PHP-FPM
-p50 95 ms
-p90 117 ms
-p95 123 ms
-p99 135 ms
-Slowest 199 ms"><span class="l">Laravel · PHP-FPM</span><span class="m"><span class="t"><i class="s-php" style="width:64.01%"></i></span><span class="n">95</span></span><span class="m"><span class="t"><i class="s-php" style="width:82.62%"></i></span><span class="n">123</span></span><span class="m"><span class="t"><i class="s-php" style="width:90.60%"></i></span><span class="n">135</span></span></div><div class="p" tabindex="0" data-tip="Laravel · RoadRunner
+Slowest 218 ms"><span class="l">Laravel · Swoole</span><span class="m"><span class="t"><i class="s-swoole" style="width:45.68%"></i></span><span class="n">68</span></span><span class="m"><span class="t"><i class="s-swoole" style="width:65.87%"></i></span><span class="n">98</span></span><span class="m"><span class="t"><i class="s-swoole" style="width:82.32%"></i></span><span class="n">123</span></span></div><div class="p" tabindex="0" data-tip="Laravel · RoadRunner
 p50 83 ms
 p90 112 ms
 p95 123 ms
 p99 149 ms
-Slowest 236 ms"><span class="l">Laravel · RoadRunner</span><span class="m"><span class="t"><i class="s-roadrunner" style="width:55.52%"></i></span><span class="n">83</span></span><span class="m"><span class="t"><i class="s-roadrunner" style="width:82.44%"></i></span><span class="n">123</span></span><span class="m"><span class="t"><i class="s-roadrunner" style="width:100.00%"></i></span><span class="n">149</span></span></div></div></div><p class="say">Most requests: Laravel for Rust, 4.4× Laravel on PHP-FPM. Best PHP application: Symfony · PHP-FPM, 2.5×. The server still had CPU to spare with Laravel for Go (46%), Laravel for Rust (34%), so something else was the limit there.</p></div><div class="card"><div class="head"><h3>order</h3><span class="win">Best: <span class="chip"><i class="s-rust"></i>Rust</span></span></div><p class="d">One order with customer and items</p><div class="pair"><div><h4>Requests per second</h4><div class="b w" tabindex="0" data-tip="Laravel for Rust
+Slowest 236 ms"><span class="l">Laravel · RoadRunner</span><span class="m"><span class="t"><i class="s-roadrunner" style="width:55.52%"></i></span><span class="n">83</span></span><span class="m"><span class="t"><i class="s-roadrunner" style="width:82.44%"></i></span><span class="n">123</span></span><span class="m"><span class="t"><i class="s-roadrunner" style="width:100.00%"></i></span><span class="n">149</span></span></div><div class="p" tabindex="0" data-tip="Laravel · PHP-FPM
+p50 95 ms
+p90 117 ms
+p95 123 ms
+p99 135 ms
+Slowest 199 ms"><span class="l">Laravel · PHP-FPM</span><span class="m"><span class="t"><i class="s-php" style="width:64.01%"></i></span><span class="n">95</span></span><span class="m"><span class="t"><i class="s-php" style="width:82.62%"></i></span><span class="n">123</span></span><span class="m"><span class="t"><i class="s-php" style="width:90.60%"></i></span><span class="n">135</span></span></div></div></div><p class="say">Most requests: Laravel for Rust, 4.4× Laravel on PHP-FPM. Best PHP application: Symfony · PHP-FPM, 2.5×. The server still had CPU to spare with Laravel for Go (46%), Laravel for Rust (34%), so something else was the limit there.</p></div><div class="card"><div class="head"><h3>order</h3><span class="win">Best: <span class="chip"><i class="s-rust"></i>Rust</span></span></div><p class="d">One order with customer and items</p><div class="pair"><div><h4>Requests per second</h4><div class="b w" tabindex="0" data-tip="Laravel for Rust
 9,697 requests/s
 Server CPU 91%
 Memory 29 MB"><span class="l">Laravel for Rust</span><span class="t"><i class="s-rust" style="width:100.00%"></i></span><span class="v">9,697</span></div><div class="b" tabindex="0" data-tip="Laravel for Go
@@ -360,17 +360,17 @@ p50 69 ms
 p90 88 ms
 p95 95 ms
 p99 113 ms
-Slowest 190 ms"><span class="l">Laravel · Swoole</span><span class="m"><span class="t"><i class="s-swoole" style="width:46.75%"></i></span><span class="n">69</span></span><span class="m"><span class="t"><i class="s-swoole" style="width:64.59%"></i></span><span class="n">95</span></span><span class="m"><span class="t"><i class="s-swoole" style="width:76.70%"></i></span><span class="n">113</span></span></div><div class="p" tabindex="0" data-tip="Laravel · PHP-FPM
-p50 94 ms
-p90 114 ms
-p95 121 ms
-p99 142 ms
-Slowest 374 ms"><span class="l">Laravel · PHP-FPM</span><span class="m"><span class="t"><i class="s-php" style="width:64.20%"></i></span><span class="n">94</span></span><span class="m"><span class="t"><i class="s-php" style="width:82.09%"></i></span><span class="n">121</span></span><span class="m"><span class="t"><i class="s-php" style="width:96.97%"></i></span><span class="n">142</span></span></div><div class="p" tabindex="0" data-tip="Laravel · RoadRunner
+Slowest 190 ms"><span class="l">Laravel · Swoole</span><span class="m"><span class="t"><i class="s-swoole" style="width:46.75%"></i></span><span class="n">69</span></span><span class="m"><span class="t"><i class="s-swoole" style="width:64.59%"></i></span><span class="n">95</span></span><span class="m"><span class="t"><i class="s-swoole" style="width:76.70%"></i></span><span class="n">113</span></span></div><div class="p" tabindex="0" data-tip="Laravel · RoadRunner
 p50 82 ms
 p90 110 ms
 p95 121 ms
 p99 147 ms
-Slowest 217 ms"><span class="l">Laravel · RoadRunner</span><span class="m"><span class="t"><i class="s-roadrunner" style="width:56.09%"></i></span><span class="n">82</span></span><span class="m"><span class="t"><i class="s-roadrunner" style="width:82.22%"></i></span><span class="n">121</span></span><span class="m"><span class="t"><i class="s-roadrunner" style="width:100.00%"></i></span><span class="n">147</span></span></div></div></div><p class="say">Most requests: Laravel for Rust, 14.5× Laravel on PHP-FPM. Best PHP application: Symfony · PHP-FPM, 2.6×. The server's CPU was (almost) fully used with every application.</p></div><div class="card"><div class="head"><h3>order_html</h3><span class="win">Best: <span class="chip"><i class="s-rust"></i>Rust</span></span></div><p class="d">The same as a first visit: full HTML</p><div class="pair"><div><h4>Requests per second</h4><div class="b w" tabindex="0" data-tip="Laravel for Rust
+Slowest 217 ms"><span class="l">Laravel · RoadRunner</span><span class="m"><span class="t"><i class="s-roadrunner" style="width:56.09%"></i></span><span class="n">82</span></span><span class="m"><span class="t"><i class="s-roadrunner" style="width:82.22%"></i></span><span class="n">121</span></span><span class="m"><span class="t"><i class="s-roadrunner" style="width:100.00%"></i></span><span class="n">147</span></span></div><div class="p" tabindex="0" data-tip="Laravel · PHP-FPM
+p50 94 ms
+p90 114 ms
+p95 121 ms
+p99 142 ms
+Slowest 374 ms"><span class="l">Laravel · PHP-FPM</span><span class="m"><span class="t"><i class="s-php" style="width:64.20%"></i></span><span class="n">94</span></span><span class="m"><span class="t"><i class="s-php" style="width:82.09%"></i></span><span class="n">121</span></span><span class="m"><span class="t"><i class="s-php" style="width:96.97%"></i></span><span class="n">142</span></span></div></div></div><p class="say">Most requests: Laravel for Rust, 14.5× Laravel on PHP-FPM. Best PHP application: Symfony · PHP-FPM, 2.6×. The server's CPU was (almost) fully used with every application.</p></div><div class="card"><div class="head"><h3>order_html</h3><span class="win">Best: <span class="chip"><i class="s-rust"></i>Rust</span></span></div><p class="d">The same as a first visit: full HTML</p><div class="pair"><div><h4>Requests per second</h4><div class="b w" tabindex="0" data-tip="Laravel for Rust
 8,929 requests/s
 Server CPU 98%
 Memory 29 MB"><span class="l">Laravel for Rust</span><span class="t"><i class="s-rust" style="width:100.00%"></i></span><span class="v">8,929</span></div><div class="b" tabindex="0" data-tip="Laravel for Go
@@ -411,22 +411,22 @@ p50 60 ms
 p90 80 ms
 p95 86 ms
 p99 99 ms
-Slowest 144 ms"><span class="l">Laravel · FrankenPHP</span><span class="m"><span class="t"><i class="s-frankenphp" style="width:34.58%"></i></span><span class="n">60</span></span><span class="m"><span class="t"><i class="s-frankenphp" style="width:49.60%"></i></span><span class="n">86</span></span><span class="m"><span class="t"><i class="s-frankenphp" style="width:57.15%"></i></span><span class="n">99</span></span></div><div class="p" tabindex="0" data-tip="Laravel · PHP-FPM
-p50 108 ms
-p90 131 ms
-p95 136 ms
-p99 146 ms
-Slowest 214 ms"><span class="l">Laravel · PHP-FPM</span><span class="m"><span class="t"><i class="s-php" style="width:62.07%"></i></span><span class="n">108</span></span><span class="m"><span class="t"><i class="s-php" style="width:78.78%"></i></span><span class="n">136</span></span><span class="m"><span class="t"><i class="s-php" style="width:84.54%"></i></span><span class="n">146</span></span></div><div class="p" tabindex="0" data-tip="Laravel · RoadRunner
-p50 88 ms
-p90 118 ms
-p95 130 ms
-p99 163 ms
-Slowest 470 ms"><span class="l">Laravel · RoadRunner</span><span class="m"><span class="t"><i class="s-roadrunner" style="width:50.72%"></i></span><span class="n">88</span></span><span class="m"><span class="t"><i class="s-roadrunner" style="width:75.02%"></i></span><span class="n">130</span></span><span class="m"><span class="t"><i class="s-roadrunner" style="width:93.96%"></i></span><span class="n">163</span></span></div><div class="p" tabindex="0" data-tip="Laravel · Swoole
+Slowest 144 ms"><span class="l">Laravel · FrankenPHP</span><span class="m"><span class="t"><i class="s-frankenphp" style="width:34.58%"></i></span><span class="n">60</span></span><span class="m"><span class="t"><i class="s-frankenphp" style="width:49.60%"></i></span><span class="n">86</span></span><span class="m"><span class="t"><i class="s-frankenphp" style="width:57.15%"></i></span><span class="n">99</span></span></div><div class="p" tabindex="0" data-tip="Laravel · Swoole
 p50 77 ms
 p90 101 ms
 p95 113 ms
 p99 173 ms
-Slowest 317 ms"><span class="l">Laravel · Swoole</span><span class="m"><span class="t"><i class="s-swoole" style="width:44.49%"></i></span><span class="n">77</span></span><span class="m"><span class="t"><i class="s-swoole" style="width:65.43%"></i></span><span class="n">113</span></span><span class="m"><span class="t"><i class="s-swoole" style="width:100.00%"></i></span><span class="n">173</span></span></div></div></div><p class="say">Most requests: Laravel for Rust, 15.2× Laravel on PHP-FPM. Best PHP application: Symfony · PHP-FPM, 2.9×. The server's CPU was (almost) fully used with every application.</p></div><div class="card"><div class="head"><h3>sales</h3><span class="win">Best: <span class="chip"><i class="s-rust"></i>Rust</span></span></div><p class="d">Revenue per day, from a daily rollup</p><div class="pair"><div><h4>Requests per second</h4><div class="b w" tabindex="0" data-tip="Laravel for Rust
+Slowest 317 ms"><span class="l">Laravel · Swoole</span><span class="m"><span class="t"><i class="s-swoole" style="width:44.49%"></i></span><span class="n">77</span></span><span class="m"><span class="t"><i class="s-swoole" style="width:65.43%"></i></span><span class="n">113</span></span><span class="m"><span class="t"><i class="s-swoole" style="width:100.00%"></i></span><span class="n">173</span></span></div><div class="p" tabindex="0" data-tip="Laravel · RoadRunner
+p50 88 ms
+p90 118 ms
+p95 130 ms
+p99 163 ms
+Slowest 470 ms"><span class="l">Laravel · RoadRunner</span><span class="m"><span class="t"><i class="s-roadrunner" style="width:50.72%"></i></span><span class="n">88</span></span><span class="m"><span class="t"><i class="s-roadrunner" style="width:75.02%"></i></span><span class="n">130</span></span><span class="m"><span class="t"><i class="s-roadrunner" style="width:93.96%"></i></span><span class="n">163</span></span></div><div class="p" tabindex="0" data-tip="Laravel · PHP-FPM
+p50 108 ms
+p90 131 ms
+p95 136 ms
+p99 146 ms
+Slowest 214 ms"><span class="l">Laravel · PHP-FPM</span><span class="m"><span class="t"><i class="s-php" style="width:62.07%"></i></span><span class="n">108</span></span><span class="m"><span class="t"><i class="s-php" style="width:78.78%"></i></span><span class="n">136</span></span><span class="m"><span class="t"><i class="s-php" style="width:84.54%"></i></span><span class="n">146</span></span></div></div></div><p class="say">Most requests: Laravel for Rust, 15.2× Laravel on PHP-FPM. Best PHP application: Symfony · PHP-FPM, 2.9×. The server's CPU was (almost) fully used with every application.</p></div><div class="card"><div class="head"><h3>sales</h3><span class="win">Best: <span class="chip"><i class="s-rust"></i>Rust</span></span></div><p class="d">Revenue per day, from a daily rollup</p><div class="pair"><div><h4>Requests per second</h4><div class="b w" tabindex="0" data-tip="Laravel for Rust
 10,383 requests/s
 Server CPU 99%
 Memory 29 MB"><span class="l">Laravel for Rust</span><span class="t"><i class="s-rust" style="width:100.00%"></i></span><span class="v">10,383</span></div><div class="b" tabindex="0" data-tip="Laravel for Go
@@ -472,17 +472,17 @@ p50 68 ms
 p90 93 ms
 p95 102 ms
 p99 125 ms
-Slowest 205 ms"><span class="l">Laravel · Swoole</span><span class="m"><span class="t"><i class="s-swoole" style="width:44.89%"></i></span><span class="n">68</span></span><span class="m"><span class="t"><i class="s-swoole" style="width:67.15%"></i></span><span class="n">102</span></span><span class="m"><span class="t"><i class="s-swoole" style="width:82.72%"></i></span><span class="n">125</span></span></div><div class="p" tabindex="0" data-tip="Laravel · PHP-FPM
-p50 94 ms
-p90 114 ms
-p95 121 ms
-p99 145 ms
-Slowest 492 ms"><span class="l">Laravel · PHP-FPM</span><span class="m"><span class="t"><i class="s-php" style="width:62.09%"></i></span><span class="n">94</span></span><span class="m"><span class="t"><i class="s-php" style="width:80.05%"></i></span><span class="n">121</span></span><span class="m"><span class="t"><i class="s-php" style="width:95.58%"></i></span><span class="n">145</span></span></div><div class="p" tabindex="0" data-tip="Laravel · RoadRunner
+Slowest 205 ms"><span class="l">Laravel · Swoole</span><span class="m"><span class="t"><i class="s-swoole" style="width:44.89%"></i></span><span class="n">68</span></span><span class="m"><span class="t"><i class="s-swoole" style="width:67.15%"></i></span><span class="n">102</span></span><span class="m"><span class="t"><i class="s-swoole" style="width:82.72%"></i></span><span class="n">125</span></span></div><div class="p" tabindex="0" data-tip="Laravel · RoadRunner
 p50 83 ms
 p90 114 ms
 p95 125 ms
 p99 152 ms
-Slowest 245 ms"><span class="l">Laravel · RoadRunner</span><span class="m"><span class="t"><i class="s-roadrunner" style="width:54.87%"></i></span><span class="n">83</span></span><span class="m"><span class="t"><i class="s-roadrunner" style="width:82.60%"></i></span><span class="n">125</span></span><span class="m"><span class="t"><i class="s-roadrunner" style="width:100.00%"></i></span><span class="n">152</span></span></div></div></div><p class="say">Most requests: Laravel for Rust, 15.5× Laravel on PHP-FPM. Best PHP application: Symfony · PHP-FPM, 2.6×. The server's CPU was (almost) fully used with every application.</p></div><div class="card"><div class="head"><h3>customer</h3><span class="win">Best: <span class="chip"><i class="s-rust"></i>Rust</span></span></div><p class="d">JSON: order count and lifetime value</p><div class="pair"><div><h4>Requests per second</h4><div class="b w" tabindex="0" data-tip="Laravel for Rust
+Slowest 245 ms"><span class="l">Laravel · RoadRunner</span><span class="m"><span class="t"><i class="s-roadrunner" style="width:54.87%"></i></span><span class="n">83</span></span><span class="m"><span class="t"><i class="s-roadrunner" style="width:82.60%"></i></span><span class="n">125</span></span><span class="m"><span class="t"><i class="s-roadrunner" style="width:100.00%"></i></span><span class="n">152</span></span></div><div class="p" tabindex="0" data-tip="Laravel · PHP-FPM
+p50 94 ms
+p90 114 ms
+p95 121 ms
+p99 145 ms
+Slowest 492 ms"><span class="l">Laravel · PHP-FPM</span><span class="m"><span class="t"><i class="s-php" style="width:62.09%"></i></span><span class="n">94</span></span><span class="m"><span class="t"><i class="s-php" style="width:80.05%"></i></span><span class="n">121</span></span><span class="m"><span class="t"><i class="s-php" style="width:95.58%"></i></span><span class="n">145</span></span></div></div></div><p class="say">Most requests: Laravel for Rust, 15.5× Laravel on PHP-FPM. Best PHP application: Symfony · PHP-FPM, 2.6×. The server's CPU was (almost) fully used with every application.</p></div><div class="card"><div class="head"><h3>customer</h3><span class="win">Best: <span class="chip"><i class="s-rust"></i>Rust</span></span></div><p class="d">JSON: order count and lifetime value</p><div class="pair"><div><h4>Requests per second</h4><div class="b w" tabindex="0" data-tip="Laravel for Rust
 18,558 requests/s
 Server CPU 95%
 Memory 27 MB"><span class="l">Laravel for Rust</span><span class="t"><i class="s-rust" style="width:100.00%"></i></span><span class="v">18,558</span></div><div class="b" tabindex="0" data-tip="Laravel for Go
@@ -523,22 +523,22 @@ p50 43 ms
 p90 58 ms
 p95 63 ms
 p99 72 ms
-Slowest 101 ms"><span class="l">Laravel · FrankenPHP</span><span class="m"><span class="t"><i class="s-frankenphp" style="width:33.04%"></i></span><span class="n">43</span></span><span class="m"><span class="t"><i class="s-frankenphp" style="width:48.17%"></i></span><span class="n">63</span></span><span class="m"><span class="t"><i class="s-frankenphp" style="width:55.33%"></i></span><span class="n">72</span></span></div><div class="p" tabindex="0" data-tip="Laravel · PHP-FPM
-p50 86 ms
-p90 103 ms
-p95 108 ms
-p99 118 ms
-Slowest 206 ms"><span class="l">Laravel · PHP-FPM</span><span class="m"><span class="t"><i class="s-php" style="width:65.97%"></i></span><span class="n">86</span></span><span class="m"><span class="t"><i class="s-php" style="width:82.96%"></i></span><span class="n">108</span></span><span class="m"><span class="t"><i class="s-php" style="width:90.84%"></i></span><span class="n">118</span></span></div><div class="p" tabindex="0" data-tip="Laravel · RoadRunner
-p50 67 ms
-p90 93 ms
-p95 102 ms
-p99 121 ms
-Slowest 197 ms"><span class="l">Laravel · RoadRunner</span><span class="m"><span class="t"><i class="s-roadrunner" style="width:51.65%"></i></span><span class="n">67</span></span><span class="m"><span class="t"><i class="s-roadrunner" style="width:78.13%"></i></span><span class="n">102</span></span><span class="m"><span class="t"><i class="s-roadrunner" style="width:93.24%"></i></span><span class="n">121</span></span></div><div class="p" tabindex="0" data-tip="Laravel · Swoole
+Slowest 101 ms"><span class="l">Laravel · FrankenPHP</span><span class="m"><span class="t"><i class="s-frankenphp" style="width:33.04%"></i></span><span class="n">43</span></span><span class="m"><span class="t"><i class="s-frankenphp" style="width:48.17%"></i></span><span class="n">63</span></span><span class="m"><span class="t"><i class="s-frankenphp" style="width:55.33%"></i></span><span class="n">72</span></span></div><div class="p" tabindex="0" data-tip="Laravel · Swoole
 p50 50 ms
 p90 82 ms
 p95 96 ms
 p99 130 ms
-Slowest 203 ms"><span class="l">Laravel · Swoole</span><span class="m"><span class="t"><i class="s-swoole" style="width:38.74%"></i></span><span class="n">50</span></span><span class="m"><span class="t"><i class="s-swoole" style="width:73.84%"></i></span><span class="n">96</span></span><span class="m"><span class="t"><i class="s-swoole" style="width:100.00%"></i></span><span class="n">130</span></span></div></div></div><p class="say">Most requests: Laravel for Rust, 24.7× Laravel on PHP-FPM. Best PHP application: Symfony · PHP-FPM, 2.8×. The server's CPU was (almost) fully used with every application.</p></div><div class="card"><div class="head"><h3>create_order</h3><span class="win">Best: <span class="chip"><i class="s-rust"></i>Rust</span></span></div><p class="d">JSON: an order with 1–5 items, in a transaction</p><div class="pair"><div><h4>Requests per second</h4><div class="b w" tabindex="0" data-tip="Laravel for Rust
+Slowest 203 ms"><span class="l">Laravel · Swoole</span><span class="m"><span class="t"><i class="s-swoole" style="width:38.74%"></i></span><span class="n">50</span></span><span class="m"><span class="t"><i class="s-swoole" style="width:73.84%"></i></span><span class="n">96</span></span><span class="m"><span class="t"><i class="s-swoole" style="width:100.00%"></i></span><span class="n">130</span></span></div><div class="p" tabindex="0" data-tip="Laravel · RoadRunner
+p50 67 ms
+p90 93 ms
+p95 102 ms
+p99 121 ms
+Slowest 197 ms"><span class="l">Laravel · RoadRunner</span><span class="m"><span class="t"><i class="s-roadrunner" style="width:51.65%"></i></span><span class="n">67</span></span><span class="m"><span class="t"><i class="s-roadrunner" style="width:78.13%"></i></span><span class="n">102</span></span><span class="m"><span class="t"><i class="s-roadrunner" style="width:93.24%"></i></span><span class="n">121</span></span></div><div class="p" tabindex="0" data-tip="Laravel · PHP-FPM
+p50 86 ms
+p90 103 ms
+p95 108 ms
+p99 118 ms
+Slowest 206 ms"><span class="l">Laravel · PHP-FPM</span><span class="m"><span class="t"><i class="s-php" style="width:65.97%"></i></span><span class="n">86</span></span><span class="m"><span class="t"><i class="s-php" style="width:82.96%"></i></span><span class="n">108</span></span><span class="m"><span class="t"><i class="s-php" style="width:90.84%"></i></span><span class="n">118</span></span></div></div></div><p class="say">Most requests: Laravel for Rust, 24.7× Laravel on PHP-FPM. Best PHP application: Symfony · PHP-FPM, 2.8×. The server's CPU was (almost) fully used with every application.</p></div><div class="card"><div class="head"><h3>create_order</h3><span class="win">Best: <span class="chip"><i class="s-rust"></i>Rust</span></span></div><p class="d">JSON: an order with 1–5 items, in a transaction</p><div class="pair"><div><h4>Requests per second</h4><div class="b w" tabindex="0" data-tip="Laravel for Rust
 2,421 requests/s
 Server CPU 32%
 Memory 29 MB"><span class="l">Laravel for Rust</span><span class="t"><i class="s-rust" style="width:100.00%"></i></span><span class="v">2,421</span></div><div class="b" tabindex="0" data-tip="Laravel for Go
@@ -564,7 +564,7 @@ p50 25 ms
 p90 32 ms
 p95 35 ms
 p99 51 ms
-Slowest 138 ms"><span class="l">Laravel for Rust</span><span class="m"><span class="t"><i class="s-rust" style="width:16.67%"></i></span><span class="n">25</span></span><span class="m"><span class="t"><i class="s-rust" style="width:23.12%"></i></span><span class="n">35</span></span><span class="m"><span class="t"><i class="s-rust" style="width:33.35%"></i></span><span class="n">51</span></span></div><div class="p w" tabindex="0" data-tip="Laravel for Go
+Slowest 138 ms"><span class="l">Laravel for Rust</span><span class="m"><span class="t"><i class="s-rust" style="width:16.67%"></i></span><span class="n">25</span></span><span class="m"><span class="t"><i class="s-rust" style="width:23.12%"></i></span><span class="n">35</span></span><span class="m"><span class="t"><i class="s-rust" style="width:33.35%"></i></span><span class="n">51</span></span></div><div class="p" tabindex="0" data-tip="Laravel for Go
 p50 31 ms
 p90 38 ms
 p95 41 ms
@@ -640,17 +640,17 @@ p50 67 ms
 p90 89 ms
 p95 97 ms
 p99 117 ms
-Slowest 251 ms"><span class="l">Laravel · Swoole</span><span class="m"><span class="t"><i class="s-swoole" style="width:46.55%"></i></span><span class="n">67</span></span><span class="m"><span class="t"><i class="s-swoole" style="width:67.75%"></i></span><span class="n">97</span></span><span class="m"><span class="t"><i class="s-swoole" style="width:81.75%"></i></span><span class="n">117</span></span></div><div class="p" tabindex="0" data-tip="Laravel · PHP-FPM
-p50 93 ms
-p90 113 ms
-p95 119 ms
-p99 131 ms
-Slowest 175 ms"><span class="l">Laravel · PHP-FPM</span><span class="m"><span class="t"><i class="s-php" style="width:64.95%"></i></span><span class="n">93</span></span><span class="m"><span class="t"><i class="s-php" style="width:82.68%"></i></span><span class="n">119</span></span><span class="m"><span class="t"><i class="s-php" style="width:91.32%"></i></span><span class="n">131</span></span></div><div class="p" tabindex="0" data-tip="Laravel · RoadRunner
+Slowest 251 ms"><span class="l">Laravel · Swoole</span><span class="m"><span class="t"><i class="s-swoole" style="width:46.55%"></i></span><span class="n">67</span></span><span class="m"><span class="t"><i class="s-swoole" style="width:67.75%"></i></span><span class="n">97</span></span><span class="m"><span class="t"><i class="s-swoole" style="width:81.75%"></i></span><span class="n">117</span></span></div><div class="p" tabindex="0" data-tip="Laravel · RoadRunner
 p50 80 ms
 p90 108 ms
 p95 119 ms
 p99 143 ms
-Slowest 232 ms"><span class="l">Laravel · RoadRunner</span><span class="m"><span class="t"><i class="s-roadrunner" style="width:55.99%"></i></span><span class="n">80</span></span><span class="m"><span class="t"><i class="s-roadrunner" style="width:83.10%"></i></span><span class="n">119</span></span><span class="m"><span class="t"><i class="s-roadrunner" style="width:100.00%"></i></span><span class="n">143</span></span></div></div></div><p class="say">Most requests: Laravel for Rust, 9.0× Laravel on PHP-FPM. Best PHP application: Symfony · PHP-FPM, 2.6×. The server still had CPU to spare with Laravel for Go (75%), Laravel for Rust (68%), so something else was the limit there.</p></div><div class="card"><div class="head"><h3>sales_live</h3><span class="win none">No clear difference</span></div><p class="d">Slow in the database: up to 120,000 orders</p><div class="pair"><div><h4>Requests per second</h4><div class="b" tabindex="0" data-tip="Laravel · PHP-FPM
+Slowest 232 ms"><span class="l">Laravel · RoadRunner</span><span class="m"><span class="t"><i class="s-roadrunner" style="width:55.99%"></i></span><span class="n">80</span></span><span class="m"><span class="t"><i class="s-roadrunner" style="width:83.10%"></i></span><span class="n">119</span></span><span class="m"><span class="t"><i class="s-roadrunner" style="width:100.00%"></i></span><span class="n">143</span></span></div><div class="p" tabindex="0" data-tip="Laravel · PHP-FPM
+p50 93 ms
+p90 113 ms
+p95 119 ms
+p99 131 ms
+Slowest 175 ms"><span class="l">Laravel · PHP-FPM</span><span class="m"><span class="t"><i class="s-php" style="width:64.95%"></i></span><span class="n">93</span></span><span class="m"><span class="t"><i class="s-php" style="width:82.68%"></i></span><span class="n">119</span></span><span class="m"><span class="t"><i class="s-php" style="width:91.32%"></i></span><span class="n">131</span></span></div></div></div><p class="say">Most requests: Laravel for Rust, 9.0× Laravel on PHP-FPM. Best PHP application: Symfony · PHP-FPM, 2.6×. The server still had CPU to spare with Laravel for Go (75%), Laravel for Rust (68%), so something else was the limit there.</p></div><div class="card"><div class="head"><h3>sales_live</h3><span class="win none">No clear difference</span></div><p class="d">Slow in the database: up to 120,000 orders</p><div class="pair"><div><h4>Requests per second</h4><div class="b" tabindex="0" data-tip="Laravel · PHP-FPM
 8.1 requests/s
 Server CPU 2%
 Memory 189 MB"><span class="l">Laravel · PHP-FPM</span><span class="t"><i class="s-php" style="width:100.00%"></i></span><span class="v">8.1</span></div><div class="b" tabindex="0" data-tip="Laravel · RoadRunner
@@ -671,37 +671,37 @@ Server CPU 2%
 Memory 482 MB"><span class="l">Laravel · FrankenPHP</span><span class="t"><i class="s-frankenphp" style="width:95.49%"></i></span><span class="v">7.8</span></div><div class="b" tabindex="0" data-tip="Laravel · Swoole
 7.8 requests/s
 Server CPU 2%
-Memory 1,911 MB"><span class="l">Laravel · Swoole</span><span class="t"><i class="s-swoole" style="width:95.49%"></i></span><span class="v">7.8</span></div></div><div><h4>Response time in ms (s: seconds)</h4><div class="p h"><span></span><span>p50</span><span>p95</span><span>p99</span></div><div class="p" tabindex="0" data-tip="Laravel for Rust
-p50 5.5 s
-p90 17.7 s
-p95 18.8 s
-p99 20.2 s
-Slowest 21.9 s"><span class="l">Laravel for Rust</span><span class="m"><span class="t"><i class="s-rust" style="width:24.64%"></i></span><span class="n">5.5s</span></span><span class="m"><span class="t"><i class="s-rust" style="width:84.44%"></i></span><span class="n">19s</span></span><span class="m"><span class="t"><i class="s-rust" style="width:90.61%"></i></span><span class="n">20s</span></span></div><div class="p" tabindex="0" data-tip="Symfony · PHP-FPM
-p50 5.4 s
-p90 17.5 s
-p95 18.8 s
-p99 20.4 s
-Slowest 22.8 s"><span class="l">Symfony · PHP-FPM</span><span class="m"><span class="t"><i class="s-symfony" style="width:24.19%"></i></span><span class="n">5.4s</span></span><span class="m"><span class="t"><i class="s-symfony" style="width:84.25%"></i></span><span class="n">19s</span></span><span class="m"><span class="t"><i class="s-symfony" style="width:91.84%"></i></span><span class="n">20s</span></span></div><div class="p" tabindex="0" data-tip="Laravel · RoadRunner
+Memory 1,911 MB"><span class="l">Laravel · Swoole</span><span class="t"><i class="s-swoole" style="width:95.49%"></i></span><span class="v">7.8</span></div></div><div><h4>Response time in ms (s: seconds)</h4><div class="p h"><span></span><span>p50</span><span>p95</span><span>p99</span></div><div class="p" tabindex="0" data-tip="Laravel · RoadRunner
 p50 5.2 s
 p90 18.0 s
 p95 19.0 s
 p99 20.9 s
-Slowest 21.6 s"><span class="l">Laravel · RoadRunner</span><span class="m"><span class="t"><i class="s-roadrunner" style="width:23.36%"></i></span><span class="n">5.2s</span></span><span class="m"><span class="t"><i class="s-roadrunner" style="width:85.51%"></i></span><span class="n">19s</span></span><span class="m"><span class="t"><i class="s-roadrunner" style="width:93.87%"></i></span><span class="n">21s</span></span></div><div class="p" tabindex="0" data-tip="Laravel · FrankenPHP
-p50 5.4 s
-p90 18.5 s
-p95 19.6 s
-p99 21.5 s
-Slowest 22.8 s"><span class="l">Laravel · FrankenPHP</span><span class="m"><span class="t"><i class="s-frankenphp" style="width:24.12%"></i></span><span class="n">5.4s</span></span><span class="m"><span class="t"><i class="s-frankenphp" style="width:88.04%"></i></span><span class="n">20s</span></span><span class="m"><span class="t"><i class="s-frankenphp" style="width:96.52%"></i></span><span class="n">21s</span></span></div><div class="p" tabindex="0" data-tip="Laravel for Go
-p50 5.3 s
-p90 18.0 s
-p95 19.3 s
-p99 21.5 s
-Slowest 22.5 s"><span class="l">Laravel for Go</span><span class="m"><span class="t"><i class="s-go" style="width:23.80%"></i></span><span class="n">5.3s</span></span><span class="m"><span class="t"><i class="s-go" style="width:86.58%"></i></span><span class="n">19s</span></span><span class="m"><span class="t"><i class="s-go" style="width:96.60%"></i></span><span class="n">22s</span></span></div><div class="p" tabindex="0" data-tip="Laravel · PHP-FPM
+Slowest 21.6 s"><span class="l">Laravel · RoadRunner</span><span class="m"><span class="t"><i class="s-roadrunner" style="width:23.36%"></i></span><span class="n">5.2s</span></span><span class="m"><span class="t"><i class="s-roadrunner" style="width:85.51%"></i></span><span class="n">19s</span></span><span class="m"><span class="t"><i class="s-roadrunner" style="width:93.87%"></i></span><span class="n">21s</span></span></div><div class="p" tabindex="0" data-tip="Laravel · PHP-FPM
 p50 5.2 s
 p90 17.9 s
 p95 19.1 s
 p99 22.2 s
-Slowest 22.9 s"><span class="l">Laravel · PHP-FPM</span><span class="m"><span class="t"><i class="s-php" style="width:23.56%"></i></span><span class="n">5.2s</span></span><span class="m"><span class="t"><i class="s-php" style="width:85.79%"></i></span><span class="n">19s</span></span><span class="m"><span class="t"><i class="s-php" style="width:99.48%"></i></span><span class="n">22s</span></span></div><div class="p" tabindex="0" data-tip="Laravel · Swoole
+Slowest 22.9 s"><span class="l">Laravel · PHP-FPM</span><span class="m"><span class="t"><i class="s-php" style="width:23.56%"></i></span><span class="n">5.2s</span></span><span class="m"><span class="t"><i class="s-php" style="width:85.79%"></i></span><span class="n">19s</span></span><span class="m"><span class="t"><i class="s-php" style="width:99.48%"></i></span><span class="n">22s</span></span></div><div class="p" tabindex="0" data-tip="Laravel for Go
+p50 5.3 s
+p90 18.0 s
+p95 19.3 s
+p99 21.5 s
+Slowest 22.5 s"><span class="l">Laravel for Go</span><span class="m"><span class="t"><i class="s-go" style="width:23.80%"></i></span><span class="n">5.3s</span></span><span class="m"><span class="t"><i class="s-go" style="width:86.58%"></i></span><span class="n">19s</span></span><span class="m"><span class="t"><i class="s-go" style="width:96.60%"></i></span><span class="n">22s</span></span></div><div class="p" tabindex="0" data-tip="Laravel · FrankenPHP
+p50 5.4 s
+p90 18.5 s
+p95 19.6 s
+p99 21.5 s
+Slowest 22.8 s"><span class="l">Laravel · FrankenPHP</span><span class="m"><span class="t"><i class="s-frankenphp" style="width:24.12%"></i></span><span class="n">5.4s</span></span><span class="m"><span class="t"><i class="s-frankenphp" style="width:88.04%"></i></span><span class="n">20s</span></span><span class="m"><span class="t"><i class="s-frankenphp" style="width:96.52%"></i></span><span class="n">21s</span></span></div><div class="p" tabindex="0" data-tip="Symfony · PHP-FPM
+p50 5.4 s
+p90 17.5 s
+p95 18.8 s
+p99 20.4 s
+Slowest 22.8 s"><span class="l">Symfony · PHP-FPM</span><span class="m"><span class="t"><i class="s-symfony" style="width:24.19%"></i></span><span class="n">5.4s</span></span><span class="m"><span class="t"><i class="s-symfony" style="width:84.25%"></i></span><span class="n">19s</span></span><span class="m"><span class="t"><i class="s-symfony" style="width:91.84%"></i></span><span class="n">20s</span></span></div><div class="p" tabindex="0" data-tip="Laravel for Rust
+p50 5.5 s
+p90 17.7 s
+p95 18.8 s
+p99 20.2 s
+Slowest 21.9 s"><span class="l">Laravel for Rust</span><span class="m"><span class="t"><i class="s-rust" style="width:24.64%"></i></span><span class="n">5.5s</span></span><span class="m"><span class="t"><i class="s-rust" style="width:84.44%"></i></span><span class="n">19s</span></span><span class="m"><span class="t"><i class="s-rust" style="width:90.61%"></i></span><span class="n">20s</span></span></div><div class="p" tabindex="0" data-tip="Laravel · Swoole
 p50 5.6 s
 p90 18.6 s
 p95 20.9 s
@@ -737,17 +737,17 @@ p50 774 ms
 p90 1.2 s
 p95 1.3 s
 p99 1.7 s
-Slowest 2.5 s"><span class="l">Laravel for Go</span><span class="m"><span class="t"><i class="s-go" style="width:9.58%"></i></span><span class="n">774</span></span><span class="m"><span class="t"><i class="s-go" style="width:16.38%"></i></span><span class="n">1.3s</span></span><span class="m"><span class="t"><i class="s-go" style="width:20.60%"></i></span><span class="n">1.7s</span></span></div><div class="p" tabindex="0" data-tip="Laravel · PHP-FPM
-p50 3.6 s
-p90 4.0 s
-p95 4.1 s
-p99 4.2 s
-Slowest 4.3 s"><span class="l">Laravel · PHP-FPM</span><span class="m"><span class="t"><i class="s-php" style="width:44.47%"></i></span><span class="n">3.6s</span></span><span class="m"><span class="t"><i class="s-php" style="width:50.56%"></i></span><span class="n">4.1s</span></span><span class="m"><span class="t"><i class="s-php" style="width:52.20%"></i></span><span class="n">4.2s</span></span></div><div class="p" tabindex="0" data-tip="Symfony · PHP-FPM
+Slowest 2.5 s"><span class="l">Laravel for Go</span><span class="m"><span class="t"><i class="s-go" style="width:9.58%"></i></span><span class="n">774</span></span><span class="m"><span class="t"><i class="s-go" style="width:16.38%"></i></span><span class="n">1.3s</span></span><span class="m"><span class="t"><i class="s-go" style="width:20.60%"></i></span><span class="n">1.7s</span></span></div><div class="p" tabindex="0" data-tip="Symfony · PHP-FPM
 p50 3.5 s
 p90 3.8 s
 p95 4.0 s
 p99 4.3 s
-Slowest 4.4 s"><span class="l">Symfony · PHP-FPM</span><span class="m"><span class="t"><i class="s-symfony" style="width:43.12%"></i></span><span class="n">3.5s</span></span><span class="m"><span class="t"><i class="s-symfony" style="width:49.94%"></i></span><span class="n">4.0s</span></span><span class="m"><span class="t"><i class="s-symfony" style="width:53.02%"></i></span><span class="n">4.3s</span></span></div><div class="p" tabindex="0" data-tip="Laravel · RoadRunner
+Slowest 4.4 s"><span class="l">Symfony · PHP-FPM</span><span class="m"><span class="t"><i class="s-symfony" style="width:43.12%"></i></span><span class="n">3.5s</span></span><span class="m"><span class="t"><i class="s-symfony" style="width:49.94%"></i></span><span class="n">4.0s</span></span><span class="m"><span class="t"><i class="s-symfony" style="width:53.02%"></i></span><span class="n">4.3s</span></span></div><div class="p" tabindex="0" data-tip="Laravel · PHP-FPM
+p50 3.6 s
+p90 4.0 s
+p95 4.1 s
+p99 4.2 s
+Slowest 4.3 s"><span class="l">Laravel · PHP-FPM</span><span class="m"><span class="t"><i class="s-php" style="width:44.47%"></i></span><span class="n">3.6s</span></span><span class="m"><span class="t"><i class="s-php" style="width:50.56%"></i></span><span class="n">4.1s</span></span><span class="m"><span class="t"><i class="s-php" style="width:52.20%"></i></span><span class="n">4.2s</span></span></div><div class="p" tabindex="0" data-tip="Laravel · RoadRunner
 p50 3.9 s
 p90 4.3 s
 p95 4.4 s
@@ -783,43 +783,43 @@ Server CPU 51%
 Memory 5,409 MB"><span class="l">Laravel · RoadRunner</span><span class="t"><i class="s-roadrunner" style="width:13.91%"></i></span><span class="v">349</span></div><div class="b" tabindex="0" data-tip="Laravel · PHP-FPM
 330 requests/s
 Server CPU 51%
-Memory 347 MB"><span class="l">Laravel · PHP-FPM</span><span class="t"><i class="s-php" style="width:13.17%"></i></span><span class="v">330</span></div></div><div><h4>Response time in ms (s: seconds)</h4><div class="p h"><span></span><span>p50</span><span>p95</span><span>p99</span></div><div class="p w" tabindex="0" data-tip="Laravel for Rust
-p50 202 ms
-p90 203 ms
-p95 203 ms
-p99 205 ms
-Slowest 394 ms"><span class="l">Laravel for Rust</span><span class="m"><span class="t"><i class="s-rust" style="width:6.98%"></i></span><span class="n">202</span></span><span class="m"><span class="t"><i class="s-rust" style="width:7.03%"></i></span><span class="n">203</span></span><span class="m"><span class="t"><i class="s-rust" style="width:7.10%"></i></span><span class="n">205</span></span></div><div class="p" tabindex="0" data-tip="Laravel for Go
+Memory 347 MB"><span class="l">Laravel · PHP-FPM</span><span class="t"><i class="s-php" style="width:13.17%"></i></span><span class="v">330</span></div></div><div><h4>Response time in ms (s: seconds)</h4><div class="p h"><span></span><span>p50</span><span>p95</span><span>p99</span></div><div class="p w" tabindex="0" data-tip="Laravel for Go
 p50 202 ms
 p90 431 ms
 p95 564 ms
 p99 792 ms
-Slowest 1.4 s"><span class="l">Laravel for Go</span><span class="m"><span class="t"><i class="s-go" style="width:6.98%"></i></span><span class="n">202</span></span><span class="m"><span class="t"><i class="s-go" style="width:19.51%"></i></span><span class="n">564</span></span><span class="m"><span class="t"><i class="s-go" style="width:27.38%"></i></span><span class="n">792</span></span></div><div class="p" tabindex="0" data-tip="Laravel · FrankenPHP
+Slowest 1.4 s"><span class="l">Laravel for Go</span><span class="m"><span class="t"><i class="s-go" style="width:6.98%"></i></span><span class="n">202</span></span><span class="m"><span class="t"><i class="s-go" style="width:19.51%"></i></span><span class="n">564</span></span><span class="m"><span class="t"><i class="s-go" style="width:27.38%"></i></span><span class="n">792</span></span></div><div class="p w" tabindex="0" data-tip="Laravel for Rust
+p50 202 ms
+p90 203 ms
+p95 203 ms
+p99 205 ms
+Slowest 394 ms"><span class="l">Laravel for Rust</span><span class="m"><span class="t"><i class="s-rust" style="width:6.98%"></i></span><span class="n">202</span></span><span class="m"><span class="t"><i class="s-rust" style="width:7.03%"></i></span><span class="n">203</span></span><span class="m"><span class="t"><i class="s-rust" style="width:7.10%"></i></span><span class="n">205</span></span></div><div class="p" tabindex="0" data-tip="Laravel · FrankenPHP
 p50 1.3 s
 p90 1.4 s
 p95 1.4 s
 p99 1.5 s
-Slowest 1.8 s"><span class="l">Laravel · FrankenPHP</span><span class="m"><span class="t"><i class="s-frankenphp" style="width:44.30%"></i></span><span class="n">1.3s</span></span><span class="m"><span class="t"><i class="s-frankenphp" style="width:47.62%"></i></span><span class="n">1.4s</span></span><span class="m"><span class="t"><i class="s-frankenphp" style="width:50.67%"></i></span><span class="n">1.5s</span></span></div><div class="p" tabindex="0" data-tip="Symfony · PHP-FPM
-p50 1.3 s
-p90 1.4 s
-p95 1.4 s
-p99 1.5 s
-Slowest 1.8 s"><span class="l">Symfony · PHP-FPM</span><span class="m"><span class="t"><i class="s-symfony" style="width:45.34%"></i></span><span class="n">1.3s</span></span><span class="m"><span class="t"><i class="s-symfony" style="width:48.32%"></i></span><span class="n">1.4s</span></span><span class="m"><span class="t"><i class="s-symfony" style="width:52.00%"></i></span><span class="n">1.5s</span></span></div><div class="p" tabindex="0" data-tip="Laravel · PHP-FPM
-p50 1.5 s
-p90 1.6 s
-p95 1.6 s
-p99 2.0 s
-Slowest 2.3 s"><span class="l">Laravel · PHP-FPM</span><span class="m"><span class="t"><i class="s-php" style="width:52.13%"></i></span><span class="n">1.5s</span></span><span class="m"><span class="t"><i class="s-php" style="width:56.69%"></i></span><span class="n">1.6s</span></span><span class="m"><span class="t"><i class="s-php" style="width:67.74%"></i></span><span class="n">2.0s</span></span></div><div class="p" tabindex="0" data-tip="Laravel · Swoole
+Slowest 1.8 s"><span class="l">Laravel · FrankenPHP</span><span class="m"><span class="t"><i class="s-frankenphp" style="width:44.30%"></i></span><span class="n">1.3s</span></span><span class="m"><span class="t"><i class="s-frankenphp" style="width:47.62%"></i></span><span class="n">1.4s</span></span><span class="m"><span class="t"><i class="s-frankenphp" style="width:50.67%"></i></span><span class="n">1.5s</span></span></div><div class="p" tabindex="0" data-tip="Laravel · Swoole
 p50 1.3 s
 p90 1.5 s
 p95 1.6 s
 p99 2.0 s
-Slowest 2.5 s"><span class="l">Laravel · Swoole</span><span class="m"><span class="t"><i class="s-swoole" style="width:44.35%"></i></span><span class="n">1.3s</span></span><span class="m"><span class="t"><i class="s-swoole" style="width:56.61%"></i></span><span class="n">1.6s</span></span><span class="m"><span class="t"><i class="s-swoole" style="width:69.51%"></i></span><span class="n">2.0s</span></span></div><div class="p" tabindex="0" data-tip="Laravel · RoadRunner
+Slowest 2.5 s"><span class="l">Laravel · Swoole</span><span class="m"><span class="t"><i class="s-swoole" style="width:44.35%"></i></span><span class="n">1.3s</span></span><span class="m"><span class="t"><i class="s-swoole" style="width:56.61%"></i></span><span class="n">1.6s</span></span><span class="m"><span class="t"><i class="s-swoole" style="width:69.51%"></i></span><span class="n">2.0s</span></span></div><div class="p" tabindex="0" data-tip="Symfony · PHP-FPM
+p50 1.3 s
+p90 1.4 s
+p95 1.4 s
+p99 1.5 s
+Slowest 1.8 s"><span class="l">Symfony · PHP-FPM</span><span class="m"><span class="t"><i class="s-symfony" style="width:45.34%"></i></span><span class="n">1.3s</span></span><span class="m"><span class="t"><i class="s-symfony" style="width:48.32%"></i></span><span class="n">1.4s</span></span><span class="m"><span class="t"><i class="s-symfony" style="width:52.00%"></i></span><span class="n">1.5s</span></span></div><div class="p" tabindex="0" data-tip="Laravel · RoadRunner
 p50 1.4 s
 p90 1.5 s
 p95 1.6 s
 p99 2.9 s
-Slowest 3.2 s"><span class="l">Laravel · RoadRunner</span><span class="m"><span class="t"><i class="s-roadrunner" style="width:47.12%"></i></span><span class="n">1.4s</span></span><span class="m"><span class="t"><i class="s-roadrunner" style="width:53.95%"></i></span><span class="n">1.6s</span></span><span class="m"><span class="t"><i class="s-roadrunner" style="width:100.00%"></i></span><span class="n">2.9s</span></span></div></div></div><p class="say">Most requests: Laravel for Rust, 7.6× Laravel on PHP-FPM. Best PHP application: Symfony · PHP-FPM, 1.2×. This is 512 clients that mostly wait, so PHP's 80 workers set the limit: each can answer 5 per second.</p></div></section>
-<section><h2>Fast pages next to slow requests</h2><p class="sub">200 requests per second for every application, 5% of them slow. These are the response times of the fast pages that succeeded, in ms.</p><p class="key"><b>p50</b> half of the requests were faster · <b>p95</b> 95% were faster · <b>p99</b> 99% were faster. Shorter is better. Sorted by p99, and each chart has its own scale.</p><div class="two"><div class="card"><div class="head"><h3>Nothing slow</h3><span class="win">Best: <span class="chip"><i class="s-rust"></i>Rust</span><span class="chip"><i class="s-go"></i>Go</span></span></div><p class="d">steady</p><div class="p h"><span></span><span>p50</span><span>p95</span><span>p99</span></div><div class="p w" tabindex="0" data-tip="Laravel for Rust
+Slowest 3.2 s"><span class="l">Laravel · RoadRunner</span><span class="m"><span class="t"><i class="s-roadrunner" style="width:47.12%"></i></span><span class="n">1.4s</span></span><span class="m"><span class="t"><i class="s-roadrunner" style="width:53.95%"></i></span><span class="n">1.6s</span></span><span class="m"><span class="t"><i class="s-roadrunner" style="width:100.00%"></i></span><span class="n">2.9s</span></span></div><div class="p" tabindex="0" data-tip="Laravel · PHP-FPM
+p50 1.5 s
+p90 1.6 s
+p95 1.6 s
+p99 2.0 s
+Slowest 2.3 s"><span class="l">Laravel · PHP-FPM</span><span class="m"><span class="t"><i class="s-php" style="width:52.13%"></i></span><span class="n">1.5s</span></span><span class="m"><span class="t"><i class="s-php" style="width:56.69%"></i></span><span class="n">1.6s</span></span><span class="m"><span class="t"><i class="s-php" style="width:67.74%"></i></span><span class="n">2.0s</span></span></div></div></div><p class="say">Most requests: Laravel for Rust, 7.6× Laravel on PHP-FPM. Best PHP application: Symfony · PHP-FPM, 1.2×. This is 512 clients that mostly wait, so PHP's 80 workers set the limit: each can answer 5 per second.</p></div></section>
+<section><h2>Fast pages next to slow requests</h2><p class="sub">200 requests per second for every application, 5% of them slow. These are the response times of the fast pages that succeeded, in ms.</p><p class="key"><b>p50</b> half of the requests were faster · <b>p95</b> 95% were faster · <b>p99</b> 99% were faster. Shorter is better. Sorted by p50, the median; each chart has its own scale. p99 varies a lot between runs, so read it as a rough size.</p><div class="two"><div class="card"><div class="head"><h3>Nothing slow</h3><span class="win">Best: <span class="chip"><i class="s-rust"></i>Rust</span><span class="chip"><i class="s-go"></i>Go</span></span></div><p class="d">steady</p><div class="p h"><span></span><span>p50</span><span>p95</span><span>p99</span></div><div class="p w" tabindex="0" data-tip="Laravel for Rust
 p50 2.4 ms
 p90 4.5 ms
 p95 5.1 ms
@@ -854,7 +854,17 @@ p50 6.7 ms
 p90 8.9 ms
 p95 9.7 ms
 p99 19 ms
-Slowest 194 ms"><span class="l">Laravel · PHP-FPM</span><span class="m"><span class="t"><i class="s-php" style="width:35.75%"></i></span><span class="n">6.7</span></span><span class="m"><span class="t"><i class="s-php" style="width:51.81%"></i></span><span class="n">9.7</span></span><span class="m"><span class="t"><i class="s-php" style="width:100.00%"></i></span><span class="n">19</span></span></div><p class="say">No fast page failed.</p></div><div class="card"><div class="head"><h3>5% slow database report</h3><span class="win none">No clear difference</span></div><p class="d">steady_sales_live</p><div class="p h"><span></span><span>p50</span><span>p95</span><span>p99</span></div><div class="p" tabindex="0" data-tip="Laravel · FrankenPHP
+Slowest 194 ms"><span class="l">Laravel · PHP-FPM</span><span class="m"><span class="t"><i class="s-php" style="width:35.75%"></i></span><span class="n">6.7</span></span><span class="m"><span class="t"><i class="s-php" style="width:51.81%"></i></span><span class="n">9.7</span></span><span class="m"><span class="t"><i class="s-php" style="width:100.00%"></i></span><span class="n">19</span></span></div><p class="say">No fast page failed.</p></div><div class="card"><div class="head"><h3>5% slow database report</h3><span class="win none">No clear difference</span></div><p class="d">steady_sales_live</p><div class="p h"><span></span><span>p50</span><span>p95</span><span>p99</span></div><div class="p" tabindex="0" data-tip="Laravel · Swoole
+p50 19 ms
+p90 5.5 s
+p95 13.1 s
+p99 18.7 s
+Slowest 26.1 s"><span class="l">Laravel · Swoole</span><span class="m"><span class="t"><i class="s-swoole" style="width:0.10%"></i></span><span class="n">19</span></span><span class="m"><span class="t"><i class="s-swoole" style="width:70.12%"></i></span><span class="n">13s</span></span><span class="m"><span class="t"><i class="s-swoole" style="width:100.00%"></i></span><span class="n">19s</span></span></div><div class="p" tabindex="0" data-tip="Laravel for Go
+p50 592 ms
+p90 4.8 s
+p95 6.3 s
+p99 9.0 s
+Slowest 15.2 s"><span class="l">Laravel for Go</span><span class="m"><span class="t"><i class="s-go" style="width:3.17%"></i></span><span class="n">592</span></span><span class="m"><span class="t"><i class="s-go" style="width:33.71%"></i></span><span class="n">6.3s</span></span><span class="m"><span class="t"><i class="s-go" style="width:48.12%"></i></span><span class="n">9.0s</span></span></div><div class="p" tabindex="0" data-tip="Laravel · FrankenPHP
 p50 750 ms
 p90 1.8 s
 p95 1.9 s
@@ -864,42 +874,32 @@ p50 1.2 s
 p90 2.1 s
 p95 2.5 s
 p99 2.7 s
-Slowest 2.9 s"><span class="l">Laravel · RoadRunner</span><span class="m"><span class="t"><i class="s-roadrunner" style="width:6.18%"></i></span><span class="n">1.2s</span></span><span class="m"><span class="t"><i class="s-roadrunner" style="width:13.41%"></i></span><span class="n">2.5s</span></span><span class="m"><span class="t"><i class="s-roadrunner" style="width:14.48%"></i></span><span class="n">2.7s</span></span></div><div class="p" tabindex="0" data-tip="Laravel · PHP-FPM
-p50 2.0 s
-p90 2.8 s
-p95 3.1 s
-p99 3.2 s
-Slowest 3.5 s"><span class="l">Laravel · PHP-FPM</span><span class="m"><span class="t"><i class="s-php" style="width:10.57%"></i></span><span class="n">2.0s</span></span><span class="m"><span class="t"><i class="s-php" style="width:16.51%"></i></span><span class="n">3.1s</span></span><span class="m"><span class="t"><i class="s-php" style="width:17.18%"></i></span><span class="n">3.2s</span></span></div><div class="p" tabindex="0" data-tip="Symfony · PHP-FPM
-p50 1.6 s
-p90 2.9 s
-p95 3.1 s
-p99 3.3 s
-Slowest 3.7 s"><span class="l">Symfony · PHP-FPM</span><span class="m"><span class="t"><i class="s-symfony" style="width:8.38%"></i></span><span class="n">1.6s</span></span><span class="m"><span class="t"><i class="s-symfony" style="width:16.53%"></i></span><span class="n">3.1s</span></span><span class="m"><span class="t"><i class="s-symfony" style="width:17.61%"></i></span><span class="n">3.3s</span></span></div><div class="p" tabindex="0" data-tip="Laravel for Rust
+Slowest 2.9 s"><span class="l">Laravel · RoadRunner</span><span class="m"><span class="t"><i class="s-roadrunner" style="width:6.18%"></i></span><span class="n">1.2s</span></span><span class="m"><span class="t"><i class="s-roadrunner" style="width:13.41%"></i></span><span class="n">2.5s</span></span><span class="m"><span class="t"><i class="s-roadrunner" style="width:14.48%"></i></span><span class="n">2.7s</span></span></div><div class="p" tabindex="0" data-tip="Laravel for Rust
 p50 1.4 s
 p90 4.9 s
 p95 5.2 s
 p99 6.7 s
-Slowest 7.9 s"><span class="l">Laravel for Rust</span><span class="m"><span class="t"><i class="s-rust" style="width:7.43%"></i></span><span class="n">1.4s</span></span><span class="m"><span class="t"><i class="s-rust" style="width:27.95%"></i></span><span class="n">5.2s</span></span><span class="m"><span class="t"><i class="s-rust" style="width:35.79%"></i></span><span class="n">6.7s</span></span></div><div class="p" tabindex="0" data-tip="Laravel for Go
-p50 592 ms
-p90 4.8 s
-p95 6.3 s
-p99 9.0 s
-Slowest 15.2 s"><span class="l">Laravel for Go</span><span class="m"><span class="t"><i class="s-go" style="width:3.17%"></i></span><span class="n">592</span></span><span class="m"><span class="t"><i class="s-go" style="width:33.71%"></i></span><span class="n">6.3s</span></span><span class="m"><span class="t"><i class="s-go" style="width:48.12%"></i></span><span class="n">9.0s</span></span></div><div class="p" tabindex="0" data-tip="Laravel · Swoole
-p50 19 ms
-p90 5.5 s
-p95 13.1 s
-p99 18.7 s
-Slowest 26.1 s"><span class="l">Laravel · Swoole</span><span class="m"><span class="t"><i class="s-swoole" style="width:0.10%"></i></span><span class="n">19</span></span><span class="m"><span class="t"><i class="s-swoole" style="width:70.12%"></i></span><span class="n">13s</span></span><span class="m"><span class="t"><i class="s-swoole" style="width:100.00%"></i></span><span class="n">19s</span></span></div><p class="say">No fast page failed.</p></div><div class="card"><div class="head"><h3>5% slow report in code</h3><span class="win">Best: <span class="chip"><i class="s-go"></i>Go</span></span></div><p class="d">steady_orders_report</p><div class="p h"><span></span><span>p50</span><span>p95</span><span>p99</span></div><div class="p w" tabindex="0" data-tip="Laravel for Go
-p50 2.5 ms
-p90 4.8 ms
-p95 5.4 ms
-p99 7.8 ms
-Slowest 68 ms"><span class="l">Laravel for Go</span><span class="m"><span class="t"><i class="s-go" style="width:3.13%"></i></span><span class="n">2.5</span></span><span class="m"><span class="t"><i class="s-go" style="width:6.70%"></i></span><span class="n">5.4</span></span><span class="m"><span class="t"><i class="s-go" style="width:9.75%"></i></span><span class="n">7.8</span></span></div><div class="p" tabindex="0" data-tip="Laravel for Rust
+Slowest 7.9 s"><span class="l">Laravel for Rust</span><span class="m"><span class="t"><i class="s-rust" style="width:7.43%"></i></span><span class="n">1.4s</span></span><span class="m"><span class="t"><i class="s-rust" style="width:27.95%"></i></span><span class="n">5.2s</span></span><span class="m"><span class="t"><i class="s-rust" style="width:35.79%"></i></span><span class="n">6.7s</span></span></div><div class="p" tabindex="0" data-tip="Symfony · PHP-FPM
+p50 1.6 s
+p90 2.9 s
+p95 3.1 s
+p99 3.3 s
+Slowest 3.7 s"><span class="l">Symfony · PHP-FPM</span><span class="m"><span class="t"><i class="s-symfony" style="width:8.38%"></i></span><span class="n">1.6s</span></span><span class="m"><span class="t"><i class="s-symfony" style="width:16.53%"></i></span><span class="n">3.1s</span></span><span class="m"><span class="t"><i class="s-symfony" style="width:17.61%"></i></span><span class="n">3.3s</span></span></div><div class="p" tabindex="0" data-tip="Laravel · PHP-FPM
+p50 2.0 s
+p90 2.8 s
+p95 3.1 s
+p99 3.2 s
+Slowest 3.5 s"><span class="l">Laravel · PHP-FPM</span><span class="m"><span class="t"><i class="s-php" style="width:10.57%"></i></span><span class="n">2.0s</span></span><span class="m"><span class="t"><i class="s-php" style="width:16.51%"></i></span><span class="n">3.1s</span></span><span class="m"><span class="t"><i class="s-php" style="width:17.18%"></i></span><span class="n">3.2s</span></span></div><p class="say">No fast page failed.</p></div><div class="card"><div class="head"><h3>5% slow report in code</h3><span class="win">Best: <span class="chip"><i class="s-rust"></i>Rust</span><span class="chip"><i class="s-go"></i>Go</span></span></div><p class="d">steady_orders_report</p><div class="p h"><span></span><span>p50</span><span>p95</span><span>p99</span></div><div class="p w" tabindex="0" data-tip="Laravel for Rust
 p50 2.5 ms
 p90 5.2 ms
 p95 7.2 ms
 p99 16 ms
-Slowest 35 ms"><span class="l">Laravel for Rust</span><span class="m"><span class="t"><i class="s-rust" style="width:3.12%"></i></span><span class="n">2.5</span></span><span class="m"><span class="t"><i class="s-rust" style="width:9.02%"></i></span><span class="n">7.2</span></span><span class="m"><span class="t"><i class="s-rust" style="width:19.80%"></i></span><span class="n">16</span></span></div><div class="p" tabindex="0" data-tip="Symfony · PHP-FPM
+Slowest 35 ms"><span class="l">Laravel for Rust</span><span class="m"><span class="t"><i class="s-rust" style="width:3.12%"></i></span><span class="n">2.5</span></span><span class="m"><span class="t"><i class="s-rust" style="width:9.02%"></i></span><span class="n">7.2</span></span><span class="m"><span class="t"><i class="s-rust" style="width:19.80%"></i></span><span class="n">16</span></span></div><div class="p w" tabindex="0" data-tip="Laravel for Go
+p50 2.5 ms
+p90 4.8 ms
+p95 5.4 ms
+p99 7.8 ms
+Slowest 68 ms"><span class="l">Laravel for Go</span><span class="m"><span class="t"><i class="s-go" style="width:3.13%"></i></span><span class="n">2.5</span></span><span class="m"><span class="t"><i class="s-go" style="width:6.70%"></i></span><span class="n">5.4</span></span><span class="m"><span class="t"><i class="s-go" style="width:9.75%"></i></span><span class="n">7.8</span></span></div><div class="p" tabindex="0" data-tip="Symfony · PHP-FPM
 p50 4.5 ms
 p90 8.0 ms
 p95 9.6 ms
@@ -909,32 +909,32 @@ p50 5.0 ms
 p90 10 ms
 p95 13 ms
 p99 21 ms
-Slowest 53 ms"><span class="l">Laravel · Swoole</span><span class="m"><span class="t"><i class="s-swoole" style="width:6.22%"></i></span><span class="n">5.0</span></span><span class="m"><span class="t"><i class="s-swoole" style="width:16.50%"></i></span><span class="n">13</span></span><span class="m"><span class="t"><i class="s-swoole" style="width:25.77%"></i></span><span class="n">21</span></span></div><div class="p" tabindex="0" data-tip="Laravel · RoadRunner
-p50 8.5 ms
-p90 22 ms
-p95 27 ms
-p99 36 ms
-Slowest 72 ms"><span class="l">Laravel · RoadRunner</span><span class="m"><span class="t"><i class="s-roadrunner" style="width:10.66%"></i></span><span class="n">8.5</span></span><span class="m"><span class="t"><i class="s-roadrunner" style="width:33.68%"></i></span><span class="n">27</span></span><span class="m"><span class="t"><i class="s-roadrunner" style="width:45.44%"></i></span><span class="n">36</span></span></div><div class="p" tabindex="0" data-tip="Laravel · FrankenPHP
+Slowest 53 ms"><span class="l">Laravel · Swoole</span><span class="m"><span class="t"><i class="s-swoole" style="width:6.22%"></i></span><span class="n">5.0</span></span><span class="m"><span class="t"><i class="s-swoole" style="width:16.50%"></i></span><span class="n">13</span></span><span class="m"><span class="t"><i class="s-swoole" style="width:25.77%"></i></span><span class="n">21</span></span></div><div class="p" tabindex="0" data-tip="Laravel · FrankenPHP
 p50 6.9 ms
 p90 29 ms
 p95 40 ms
 p99 70 ms
-Slowest 210 ms"><span class="l">Laravel · FrankenPHP</span><span class="m"><span class="t"><i class="s-frankenphp" style="width:8.68%"></i></span><span class="n">6.9</span></span><span class="m"><span class="t"><i class="s-frankenphp" style="width:49.49%"></i></span><span class="n">40</span></span><span class="m"><span class="t"><i class="s-frankenphp" style="width:87.36%"></i></span><span class="n">70</span></span></div><div class="p" tabindex="0" data-tip="Laravel · PHP-FPM
+Slowest 210 ms"><span class="l">Laravel · FrankenPHP</span><span class="m"><span class="t"><i class="s-frankenphp" style="width:8.68%"></i></span><span class="n">6.9</span></span><span class="m"><span class="t"><i class="s-frankenphp" style="width:49.49%"></i></span><span class="n">40</span></span><span class="m"><span class="t"><i class="s-frankenphp" style="width:87.36%"></i></span><span class="n">70</span></span></div><div class="p" tabindex="0" data-tip="Laravel · RoadRunner
+p50 8.5 ms
+p90 22 ms
+p95 27 ms
+p99 36 ms
+Slowest 72 ms"><span class="l">Laravel · RoadRunner</span><span class="m"><span class="t"><i class="s-roadrunner" style="width:10.66%"></i></span><span class="n">8.5</span></span><span class="m"><span class="t"><i class="s-roadrunner" style="width:33.68%"></i></span><span class="n">27</span></span><span class="m"><span class="t"><i class="s-roadrunner" style="width:45.44%"></i></span><span class="n">36</span></span></div><div class="p" tabindex="0" data-tip="Laravel · PHP-FPM
 p50 14 ms
 p90 59 ms
 p95 67 ms
 p99 80 ms
-Slowest 151 ms"><span class="l">Laravel · PHP-FPM</span><span class="m"><span class="t"><i class="s-php" style="width:18.08%"></i></span><span class="n">14</span></span><span class="m"><span class="t"><i class="s-php" style="width:84.01%"></i></span><span class="n">67</span></span><span class="m"><span class="t"><i class="s-php" style="width:100.00%"></i></span><span class="n">80</span></span></div><p class="say">No fast page failed.</p></div><div class="card"><div class="head"><h3>5% wait 200 ms</h3><span class="win">Best: <span class="chip"><i class="s-go"></i>Go</span><span class="chip"><i class="s-rust"></i>Rust</span></span></div><p class="d">steady_payment</p><div class="p h"><span></span><span>p50</span><span>p95</span><span>p99</span></div><div class="p w" tabindex="0" data-tip="Laravel for Go
-p50 2.6 ms
-p90 4.6 ms
-p95 5.2 ms
-p99 6.0 ms
-Slowest 24 ms"><span class="l">Laravel for Go</span><span class="m"><span class="t"><i class="s-go" style="width:24.84%"></i></span><span class="n">2.6</span></span><span class="m"><span class="t"><i class="s-go" style="width:50.37%"></i></span><span class="n">5.2</span></span><span class="m"><span class="t"><i class="s-go" style="width:57.96%"></i></span><span class="n">6.0</span></span></div><div class="p w" tabindex="0" data-tip="Laravel for Rust
+Slowest 151 ms"><span class="l">Laravel · PHP-FPM</span><span class="m"><span class="t"><i class="s-php" style="width:18.08%"></i></span><span class="n">14</span></span><span class="m"><span class="t"><i class="s-php" style="width:84.01%"></i></span><span class="n">67</span></span><span class="m"><span class="t"><i class="s-php" style="width:100.00%"></i></span><span class="n">80</span></span></div><p class="say">No fast page failed.</p></div><div class="card"><div class="head"><h3>5% wait 200 ms</h3><span class="win">Best: <span class="chip"><i class="s-rust"></i>Rust</span><span class="chip"><i class="s-go"></i>Go</span></span></div><p class="d">steady_payment</p><div class="p h"><span></span><span>p50</span><span>p95</span><span>p99</span></div><div class="p w" tabindex="0" data-tip="Laravel for Rust
 p50 2.5 ms
 p90 4.7 ms
 p95 5.3 ms
 p99 6.1 ms
-Slowest 73 ms"><span class="l">Laravel for Rust</span><span class="m"><span class="t"><i class="s-rust" style="width:23.86%"></i></span><span class="n">2.5</span></span><span class="m"><span class="t"><i class="s-rust" style="width:51.15%"></i></span><span class="n">5.3</span></span><span class="m"><span class="t"><i class="s-rust" style="width:59.85%"></i></span><span class="n">6.1</span></span></div><div class="p" tabindex="0" data-tip="Symfony · PHP-FPM
+Slowest 73 ms"><span class="l">Laravel for Rust</span><span class="m"><span class="t"><i class="s-rust" style="width:23.86%"></i></span><span class="n">2.5</span></span><span class="m"><span class="t"><i class="s-rust" style="width:51.15%"></i></span><span class="n">5.3</span></span><span class="m"><span class="t"><i class="s-rust" style="width:59.85%"></i></span><span class="n">6.1</span></span></div><div class="p w" tabindex="0" data-tip="Laravel for Go
+p50 2.6 ms
+p90 4.6 ms
+p95 5.2 ms
+p99 6.0 ms
+Slowest 24 ms"><span class="l">Laravel for Go</span><span class="m"><span class="t"><i class="s-go" style="width:24.84%"></i></span><span class="n">2.6</span></span><span class="m"><span class="t"><i class="s-go" style="width:50.37%"></i></span><span class="n">5.2</span></span><span class="m"><span class="t"><i class="s-go" style="width:57.96%"></i></span><span class="n">6.0</span></span></div><div class="p" tabindex="0" data-tip="Symfony · PHP-FPM
 p50 3.9 ms
 p90 5.6 ms
 p95 6.3 ms
@@ -969,12 +969,7 @@ p50 2.5 ms
 p90 4.7 ms
 p95 5.2 ms
 p99 5.9 ms
-Slowest 80 ms"><span class="l">Laravel for Go</span><span class="m"><span class="t"><i class="s-go" style="width:4.13%"></i></span><span class="n">2.5</span></span><span class="m"><span class="t"><i class="s-go" style="width:8.51%"></i></span><span class="n">5.2</span></span><span class="m"><span class="t"><i class="s-go" style="width:9.68%"></i></span><span class="n">5.9</span></span></div><div class="p" tabindex="0" data-tip="Laravel · FrankenPHP
-p50 4.0 ms
-p90 5.9 ms
-p95 6.6 ms
-p99 7.3 ms
-Slowest 68 ms"><span class="l">Laravel · FrankenPHP</span><span class="m"><span class="t"><i class="s-frankenphp" style="width:6.59%"></i></span><span class="n">4.0</span></span><span class="m"><span class="t"><i class="s-frankenphp" style="width:10.83%"></i></span><span class="n">6.6</span></span><span class="m"><span class="t"><i class="s-frankenphp" style="width:11.95%"></i></span><span class="n">7.3</span></span></div><div class="p" tabindex="0" data-tip="Laravel · Swoole
+Slowest 80 ms"><span class="l">Laravel for Go</span><span class="m"><span class="t"><i class="s-go" style="width:4.13%"></i></span><span class="n">2.5</span></span><span class="m"><span class="t"><i class="s-go" style="width:8.51%"></i></span><span class="n">5.2</span></span><span class="m"><span class="t"><i class="s-go" style="width:9.68%"></i></span><span class="n">5.9</span></span></div><div class="p" tabindex="0" data-tip="Laravel · Swoole
 p50 4.0 ms
 p90 5.8 ms
 p95 6.5 ms
@@ -984,17 +979,22 @@ p50 4.0 ms
 p90 5.6 ms
 p95 6.4 ms
 p99 7.4 ms
-Slowest 93 ms"><span class="l">Symfony · PHP-FPM</span><span class="m"><span class="t"><i class="s-symfony" style="width:6.53%"></i></span><span class="n">4.0</span></span><span class="m"><span class="t"><i class="s-symfony" style="width:10.50%"></i></span><span class="n">6.4</span></span><span class="m"><span class="t"><i class="s-symfony" style="width:12.09%"></i></span><span class="n">7.4</span></span></div><div class="p" tabindex="0" data-tip="Laravel · PHP-FPM
-p50 6.7 ms
-p90 8.9 ms
-p95 9.5 ms
-p99 10 ms
-Slowest 28 ms"><span class="l">Laravel · PHP-FPM</span><span class="m"><span class="t"><i class="s-php" style="width:11.00%"></i></span><span class="n">6.7</span></span><span class="m"><span class="t"><i class="s-php" style="width:15.62%"></i></span><span class="n">9.5</span></span><span class="m"><span class="t"><i class="s-php" style="width:17.04%"></i></span><span class="n">10</span></span></div><div class="p" tabindex="0" data-tip="Laravel · RoadRunner
+Slowest 93 ms"><span class="l">Symfony · PHP-FPM</span><span class="m"><span class="t"><i class="s-symfony" style="width:6.53%"></i></span><span class="n">4.0</span></span><span class="m"><span class="t"><i class="s-symfony" style="width:10.50%"></i></span><span class="n">6.4</span></span><span class="m"><span class="t"><i class="s-symfony" style="width:12.09%"></i></span><span class="n">7.4</span></span></div><div class="p" tabindex="0" data-tip="Laravel · FrankenPHP
+p50 4.0 ms
+p90 5.9 ms
+p95 6.6 ms
+p99 7.3 ms
+Slowest 68 ms"><span class="l">Laravel · FrankenPHP</span><span class="m"><span class="t"><i class="s-frankenphp" style="width:6.59%"></i></span><span class="n">4.0</span></span><span class="m"><span class="t"><i class="s-frankenphp" style="width:10.83%"></i></span><span class="n">6.6</span></span><span class="m"><span class="t"><i class="s-frankenphp" style="width:11.95%"></i></span><span class="n">7.3</span></span></div><div class="p" tabindex="0" data-tip="Laravel · RoadRunner
 p50 5.1 ms
 p90 7.5 ms
 p95 8.2 ms
 p99 61 ms
-Slowest 175 ms"><span class="l">Laravel · RoadRunner</span><span class="m"><span class="t"><i class="s-roadrunner" style="width:8.40%"></i></span><span class="n">5.1</span></span><span class="m"><span class="t"><i class="s-roadrunner" style="width:13.35%"></i></span><span class="n">8.2</span></span><span class="m"><span class="t"><i class="s-roadrunner" style="width:100.00%"></i></span><span class="n">61</span></span></div><p class="say">No fast page failed.</p></div></div></section>
+Slowest 175 ms"><span class="l">Laravel · RoadRunner</span><span class="m"><span class="t"><i class="s-roadrunner" style="width:8.40%"></i></span><span class="n">5.1</span></span><span class="m"><span class="t"><i class="s-roadrunner" style="width:13.35%"></i></span><span class="n">8.2</span></span><span class="m"><span class="t"><i class="s-roadrunner" style="width:100.00%"></i></span><span class="n">61</span></span></div><div class="p" tabindex="0" data-tip="Laravel · PHP-FPM
+p50 6.7 ms
+p90 8.9 ms
+p95 9.5 ms
+p99 10 ms
+Slowest 28 ms"><span class="l">Laravel · PHP-FPM</span><span class="m"><span class="t"><i class="s-php" style="width:11.00%"></i></span><span class="n">6.7</span></span><span class="m"><span class="t"><i class="s-php" style="width:15.62%"></i></span><span class="n">9.5</span></span><span class="m"><span class="t"><i class="s-php" style="width:17.04%"></i></span><span class="n">10</span></span></div><p class="say">No fast page failed.</p></div></div></section>
 <section><h2>CPU and memory</h2><p class="sub">Less is better.</p><div class="two"><div class="card"><div class="head"><h3>CPU time per order page</h3><span class="win">Best: <span class="chip"><i class="s-rust"></i>Rust</span></span></div><p class="d">In the application itself, without nginx</p><div class="b w" tabindex="0" data-tip="Laravel for Rust
 0.26 ms"><span class="l">Laravel for Rust</span><span class="t"><i class="s-rust" style="width:4.60%"></i></span><span class="v">0.26 ms</span></div><div class="b" tabindex="0" data-tip="Laravel for Go
 0.36 ms"><span class="l">Laravel for Go</span><span class="t"><i class="s-go" style="width:6.30%"></i></span><span class="v">0.36 ms</span></div><div class="b" tabindex="0" data-tip="Symfony · PHP-FPM

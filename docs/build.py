@@ -14,6 +14,8 @@ SERVERS = [
     {"id": "t3-large", "name": "t3.large", "cpu": "2 vCPU (Intel)", "ram": "8 GB", "workers": 40},
     {"id": "t3-xlarge", "name": "t3.xlarge", "cpu": "4 vCPU (Intel)", "ram": "16 GB", "workers": 80},
 ]
+# Averages and ranges leave out the t3.large: it was slower than the smaller t3.small, and we don't know why.
+COMPARED = [s for s in SERVERS if s["id"] != "t3-large"]
 GROUPS = [("No database", ["up", "catalog"]),
           ("Pages", ["dashboard", "products", "search", "order", "order_html", "sales"]),
           ("API reads", ["customer"]), ("API writes", ["create_order"]), ("Mixed traffic", ["mixed"])]
@@ -95,24 +97,24 @@ def table(head, rows, caption=""):
     return f'<div class="scroll"><table>{f"<caption>{caption}</caption>" if caption else ""}<thead><tr>{cells}</tr></thead><tbody>{body}</tbody></table></div>'
 
 
-KEY = '<p class="key"><b>p50</b> half of the requests were faster · <b>p95</b> 95% were faster · <b>p99</b> 99% were faster. Shorter is better. Sorted by p99, and each chart has its own scale.</p>'
+KEY = '<p class="key"><b>p50</b> half of the requests were faster · <b>p95</b> 95% were faster · <b>p99</b> 99% were faster. Shorter is better. Sorted by p50, the median; each chart has its own scale. p99 varies a lot between runs, so read it as a rough size.</p>'
 
 
 def short(v):
     return f"{v / 1000:.0f}s" if v >= 10000 else f"{v / 1000:.1f}s" if v >= 1000 else f"{v:.0f}" if v >= 10 else f"{v:.1f}"
 
 
-def p99_winners(get, scenario):
-    """The lowest p99, among the applications that answered at least 99% of the requests."""
+def median_winners(get, scenario):
+    """The lowest median, among the applications that answered at least 99% of the requests. One run is not enough to rank p99."""
     if scenario == "steady_sales_live":  # the overloaded database decides this one
         return []
-    return winners({a: get[a, scenario]["p99_ms"] for a, _ in APPS if get[a, scenario]["error_rate"] < .01}, True)
+    return winners({a: get[a, scenario]["p50_ms"] for a, _ in APPS if get[a, scenario]["error_rate"] < .01}, True)
 
 
 def percentiles(get, scenario):
     """One row per application, with a bar for p50, p95 and p99 on the same scale."""
-    stats = sorted([(app, label, get[app, scenario]) for app, label in APPS], key=lambda r: r[2]["p99_ms"])
-    best = p99_winners(get, scenario)
+    stats = sorted([(app, label, get[app, scenario]) for app, label in APPS], key=lambda r: r[2]["p50_ms"])
+    best = median_winners(get, scenario)
     best = best if len(best) <= 3 else []
     top = max(x["p99_ms"] for _, _, x in stats)
     rows = ""
@@ -140,7 +142,7 @@ dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px;margin:
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:18px 20px}.card+.card{margin-top:14px}.two>.card+.card{margin-top:0}.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}.d{font-size:14px;color:var(--soft);margin:3px 0 14px}
 .win{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px 9px;font-size:13.5px;color:var(--soft)}.win .chip{font-weight:600;color:var(--text)}
 .chip{font-weight:700}.win.none{background:var(--track);color:var(--soft)}.win i{box-shadow:0 0 0 1.5px #fff}
-.chip{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}.chip i{width:10px;height:10px;border-radius:99px;flex:none}.score table{table-layout:fixed}.score td,.score tbody th{vertical-align:top}.score .chip{font-weight:600;margin-right:10px}.score small{display:block;font-size:13px;color:var(--soft);margin-top:3px}
+.chip{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}.chip i{width:10px;height:10px;border-radius:99px;flex:none}.score table{table-layout:fixed}.score td,.score tbody th{vertical-align:top}.score .chip{font-weight:600;margin-right:10px}.one{display:block;white-space:nowrap}.score small{display:block;font-size:13px;color:var(--soft);margin-top:3px}
 .b{display:grid;grid-template-columns:158px 1fr 62px;gap:10px;align-items:center;font-size:14px;padding:4px 8px;margin:0 -8px;border-radius:8px;outline-offset:2px}.t{display:block}.t i{display:block;height:14px;min-width:2px;border-radius:0 4px 4px 0}.b:hover,.p:not(.h):hover{background:var(--track)}.w{background:var(--band);font-weight:600}
 .v,.n{text-align:right;font-variant-numeric:tabular-nums}@@COLOURS@@
 .p{display:grid;grid-template-columns:150px repeat(3,minmax(0,1fr));gap:12px;align-items:center;font-size:14px;padding:4px 8px;margin:0 -8px;border-radius:8px;outline-offset:2px}.h{color:var(--soft);font-size:13px;font-weight:600}.m{display:grid;grid-template-columns:1fr 40px;gap:5px;align-items:center}.key{font-size:15px;color:var(--soft);margin:0 0 16px}.key b{color:var(--text)}
@@ -177,8 +179,8 @@ def ranking(values):
 
 # what the scoreboards compare: (label, value for a server and application, lower is better)
 BOARD = [(f"{g}, requests per second", (lambda x: lambda s, a: relative(s, a, x))(x), False) for g, x in GROUPS[1:]] + [
-    ("p99 at full load", lambda s, a: s["stats"][a, "order"]["p99_ms"], True),
-    ("p99 at 200 requests per second", lambda s, a: s["stats"][a, "steady"]["p99_ms"], True),
+    ("Median response time at full load", lambda s, a: s["stats"][a, "order"]["p50_ms"], True),
+    ("Median response time at 200 requests per second", lambda s, a: s["stats"][a, "steady"]["p50_ms"], True),
     ("CPU time per page", lambda s, a: cpu_ms(s["stats"][a, "order"]), True),
     ("Memory", lambda s, a: s["stats"][a, "order"]["usage"]["memory_mb"], True)]
 
@@ -232,7 +234,7 @@ def span(values):
 
 def overview():
     ranges = table(["", "Pages", "API reads", "API writes", "Mixed traffic"],
-                   [[label] + [span([relative(s, app, dict(GROUPS)[g]) for s in SERVERS]) for g in ("Pages", "API reads", "API writes", "Mixed traffic")]
+                   [[label] + [span([relative(s, app, dict(GROUPS)[g]) for s in COMPARED]) for g in ("Pages", "API reads", "API writes", "Mixed traffic")]
                     for app, label in APPS if app != "php"])
 
     def grid(draw, who):
@@ -246,7 +248,7 @@ def overview():
         return s["stats"][a, "order"]
 
     def spread(scenario):
-        return grid(lambda s: percentiles(s["stats"], scenario), lambda s: p99_winners(s["stats"], scenario))
+        return grid(lambda s: percentiles(s["stats"], scenario), lambda s: median_winners(s["stats"], scenario))
 
     pages = cards(lambda s, a: relative(s, a, dict(GROUPS)["Pages"]), times,
                   lambda s, a, l: f"{l}, {s['name']}\nAn order page: {num(order(s, a)['rps'])} requests/s, median {ms(order(s, a)['p50_ms'])}")
@@ -256,21 +258,21 @@ def overview():
     memory = cards(lambda s, a: order(s, a)["usage"]["memory_mb"], lambda v: f"{v:,.0f} MB",
                    lambda s, a, l: f"{l}, {s['name']}\nBefore any load: {s['data']['idle_memory_mb'][a]:,.0f} MB\nServing order pages: {order(s, a)['usage']['memory_mb']:,.0f} MB", True)
 
-    overall = {g: {a: average([relative(s, a, x) for s in SERVERS]) for a, _ in APPS} for g, x in GROUPS}
+    overall = {g: {a: average([relative(s, a, x) for s in COMPARED]) for a, _ in APPS} for g, x in GROUPS}
     speed = overall["Pages"]
-    used = {a: average([order(s, a)["usage"]["memory_mb"] for s in SERVERS]) for a, _ in APPS}
-    p99 = {x: {a: average([s["stats"][a, x]["p99_ms"] for s in SERVERS]) for a, _ in APPS} for x in ("order", "steady")}
-    cpu_used = {a: average([cpu_ms(order(s, a)) for s in SERVERS]) for a, _ in APPS}
+    used = {a: average([order(s, a)["usage"]["memory_mb"] for s in COMPARED]) for a, _ in APPS}
+    median = {x: {a: average([s["stats"][a, x]["p50_ms"] for s in COMPARED]) for a, _ in APPS} for x in ("order", "steady")}
+    cpu_used = {a: average([cpu_ms(order(s, a)) for s in COMPARED]) for a, _ in APPS}
 
     def line(label, values, shown, low=False):
         def best(apps):
             first = winners({a: values[a] for a in apps}, low)
-            return " ".join(f"{chips([a])} {shown(values[a])}" for a in first)
+            return " ".join(f'<span class="one">{chips([a])} {shown(values[a])}</span>' for a in first)
         return [label, best(dict(APPS)), best(PHP), best(PHP[:4]), shown(values["php"])]
     summary = '<div class="card score sum">' + table(
-        ["Average over four servers", "Best result", "Best PHP application", "Best way to run Laravel on PHP", "Laravel on PHP-FPM"],
+        ["Average over three servers", "Best result", "Best PHP application", "Best way to run Laravel on PHP", "Laravel on PHP-FPM"],
         [line(f"{g}, requests per second", overall[g], times) for g in ("Pages", "API reads", "API writes", "Mixed traffic")] + [
-            line("p99 at full load", p99["order"], ms, True), line("p99 at 200 requests per second", p99["steady"], ms, True),
+            line("Median response time at full load", median["order"], ms, True), line("Median response time at 200 requests per second", median["steady"], ms, True),
             line("CPU time per page", cpu_used, lambda v: f"{v:.2f} ms", True), line("Memory", used, lambda v: f"{v:,.0f} MB", True)]).replace(' class="num"', "").replace(" class=num", "") + "</div>"
 
     def failed(scenario):
@@ -284,29 +286,30 @@ def overview():
     ("Load", "64 clients on a separate machine, 30 seconds per scenario"),
     ("Runs", "One per server, December 2026"),
     ("Version", '2 (<a href="#version-1">changes since version 1</a>)')])}
-<section><h2>Summary of results</h2><p class="sub">Speed is relative to Laravel on PHP-FPM (1.0×). Results within 10% of the best are listed together, because a gap that small is not meaningful with one run per server.</p>{summary}</section>
-<section><h2>Findings</h2><ul class="notes">
-<li><b>Go and Rust handled the most requests.</b> When the application server was the limit, they served 9–16 times as many pages per second as Laravel on PHP-FPM. Rust was 13–29% ahead of Go on three servers; on the m8g.medium the gap was under 10%.</li>
+<section><h2>Summary of results</h2><p class="sub">Averages over the t3.small, m8g.medium and t3.xlarge; the t3.large is left out, for the reason under Limitations. Speed is relative to Laravel on PHP-FPM (1.0×). Results within 10% of the best are listed together, because a gap that small is not meaningful with one run per server.</p>{summary}</section>
+<section><h2>Findings</h2><p class="sub">The ranges leave out the t3.large.</p><ul class="notes">
+<li><b>Go and Rust handled the most requests.</b> When the application server was the limit, they served 9–15 times as many pages per second as Laravel on PHP-FPM. For placing orders it was 3–5 times. Rust was 19–29% ahead of Go on the t3.small and t3.xlarge; on the m8g.medium the gap was under 10%.</li>
 <li><b>Symfony was the fastest PHP application,</b> with 2.3–2.8 times as many pages as Laravel on PHP-FPM, without Octane.</li>
-<li><b>Octane increased Laravel's throughput by a smaller amount.</b> FrankenPHP and Swoole served 1.3–1.8 times as many pages, RoadRunner 1.0–1.3 times. All three used more memory than PHP-FPM, RoadRunner the most.</li>
-<li><b>At a moderate load the differences were small.</b> At 200 requests per second on the t3.xlarge, every application answered 99% of the requests within 19 ms.</li>
+<li><b>Octane increased Laravel's throughput by a smaller amount.</b> FrankenPHP and Swoole served 1.3–1.8 times as many pages, RoadRunner 1.0–1.2 times. All three used more memory than PHP-FPM, RoadRunner the most.</li>
+<li><b>With plenty of spare capacity the differences were small.</b> At 200 requests per second on the t3.xlarge, the typical request took 2–7 ms in every application.</li>
 <li><b>A slow database query limited all applications equally.</b> The heaviest sales report reached about 8 requests per second in each of them.</li>
+<li><b>Go and Rust were not better at everything.</b> While that report ran next to fast pages, 99% of the fast pages came back within 3–11 seconds with Laravel on PHP-FPM, 9–28 seconds with Go and 7–20 seconds with Rust.</li>
 </ul></section>
 {version_one()}
-<section><h2>Pages per second, average over four servers</h2><p class="sub">Geometric mean over six pages that read from the database, and over the four servers. Laravel on PHP-FPM is 1.0×.</p>{ranking(speed)}</section>
+<section><h2>Pages per second, average over three servers</h2><p class="sub">Geometric mean over six pages that read from the database, and over the t3.small, m8g.medium and t3.xlarge. Laravel on PHP-FPM is 1.0×.</p>{ranking(speed)}</section>
 <section><h2>Best result per server</h2><p class="sub">The best result in each category, and below it the best PHP application. Results within 10% of the best are listed together.</p>{scoreboard(SERVERS)}</section>
 <section><h2>Pages per second, compared with Laravel on PHP-FPM</h2><p class="sub">Geometric mean over six pages that read from the database. Laravel on PHP-FPM is 1.0×. Longer is faster.</p>{pages}</section>
-<section><h2>All kinds of requests</h2><p class="sub">The lowest and highest result over the four servers, compared with Laravel on PHP-FPM. Reads gain most: one small query each. Writes gain least, probably because the database has to save each order to disk.</p><div class="card">{ranges}</div></section>
+<section><h2>All kinds of requests</h2><p class="sub">The lowest and highest result over the t3.small, m8g.medium and t3.xlarge, compared with Laravel on PHP-FPM. Reads gain most: one small query each. Writes gain least, probably because the database has to save each order to disk.</p><div class="card">{ranges}</div></section>
 <section><h2>Order pages per second</h2><p class="sub">The actual numbers for one of the six pages: an order with its customer and items. Each chart has its own scale.</p>{absolute}</section>
 <section><h2>Response times at full load: p50, p95 and p99</h2><p class="sub">The same order page while 64 clients send requests nonstop, so every server is as busy as it can be. An average hides the slow requests; p95 and p99 show them. In ms.</p>{KEY}{spread("order")}
 <p class="say">At full load the response time mostly follows from the throughput: 64 clients share what the server can do. That is why Go and Rust are far ahead here. The next section uses a moderate, fixed load.</p></section>
 <section><h2>Response times at 200 requests per second: p50, p95 and p99</h2><p class="sub">Every application gets the same load: 200 requests per second of mixed traffic, however fast it answers. In ms.</p>{KEY}{spread("steady")}
-<p class="say">With room to spare, the typical request (p50) takes 2–14 ms in all seven, and the gap shrinks to milliseconds. The smaller servers show it in the slowest requests first. On the t3.small, 200 requests per second is over two thirds of what Laravel on PHP-FPM can do, and many of its requests had to queue.</p></section>
+<p class="say">The typical request (p50) takes 2–14 ms in all seven. The same rate is not the same load, though: 200 requests per second is 29% of what Laravel on PHP-FPM can do on the t3.xlarge, 56% on the m8g.medium, 68% on the t3.small and 85% on the t3.large. A busy server shows in the slowest requests first. One run can't pin those down: when Laravel on PHP-FPM was repeated on the t3.large, its p50 stayed at 14 ms and its p99 went from 62 to 536 ms.</p></section>
 <section><h2>CPU time per page</h2><p class="sub">How long one CPU works on one order page, in the application itself (without nginx and the database). Less is better: this is what decides how many pages a server can serve.</p>{cpu}</section>
 <section><h2>Memory</h2><p class="sub">While serving order pages. Octane keeps the application in memory in every worker, so its memory grows with the number of workers.</p>{memory}</section>
 <section><h2>When an external service is slow</h2><p class="sub">200 requests per second, and 5% of them wait 5 seconds for another service, such as a payment provider. The charts show the other 95%, which don't use that service, as far as they succeeded. In ms; s is seconds.</p>{KEY}{spread("steady_outage")}
 <div class="card" style="margin-top:14px">{failed("steady_outage")}</div>
-<p class="say">Ten requests per second that wait 5 seconds keep 50 PHP workers busy. With 10, 20 or 40 workers, fast pages had to queue; with 10 most of them failed, with 20 some did. With 80 workers they were not affected. Go and Rust don't hold a worker while they wait, so they stayed fast on every server. More workers solve this for PHP, and cost memory.</p></section>
+<p class="say">Ten requests per second that wait 5 seconds keep 50 PHP workers busy. With 10, 20 or 40 workers, fast pages had to queue. A request only counts as failed after 30 seconds without an answer: that was 35–77% of the fast pages with 10 workers and 4–25% with 20. With 40 almost none failed, but the typical fast page took 5–9 seconds, and the queue was still growing when the test ended. With 80 workers they were not affected. Go and Rust don't hold a worker while they wait, so they stayed fast on every server. More workers solve this for PHP, and cost memory.</p></section>
 <section><h2>When the database is slow</h2><p class="sub">The same, but 5% of the requests are the heavy live sales report, which reads up to 120,000 orders. In ms; s is seconds.</p>{KEY}{spread("steady_sales_live")}
 <div class="card" style="margin-top:14px">{failed("steady_sales_live")}</div>
 <p class="say">No application did well here: the database itself is overloaded, so fast pages wait for it too, for seconds on most servers. The longest waits (p95) were with Go, Rust and Swoole, longer than with Laravel on PHP-FPM on every server. A faster application does not help when the database is the limit.</p></section>
@@ -315,12 +318,14 @@ def overview():
 <li><b>The database is kept apart, not left out.</b> Every query still travels to it and back. Where it is the limit, the applications look more alike.</li>
 <li><b>Load:</b> 64 clients over HTTPS, 15 seconds of warm-up, then 30 seconds per scenario. One application at a time; the others were stopped.</li>
 <li><b>Same data:</b> 1 million orders and 4 million order items, put back before each application. All applications returned the same answers.</li>
-<li><b>PHP 8.5</b> with a fixed number of workers, the same for all five PHP applications on a server, and OPcache in production mode.</li>
+<li><b>PHP 8.5</b> with a fixed number of workers, the same for all five PHP applications on a server, and OPcache in production mode. <code>php artisan optimize</code> ran for every Laravel application on PHP.</li>
+<li><b>Database connections:</b> Go and Rust could open as many as there were PHP workers on that server. The PHP applications kept theirs open between requests.</li>
+<li><b>Not the scripts in the repository:</b> the servers were set up with a deployment tool, with 10–80 workers and HTTPS. The scripts in <code>deploy/</code> set up 50 workers and plain HTTP.</li>
 <li><b>Colours</b> are the ones each project is known by: Laravel red, FrankenPHP's green, Swoole's blue, Symfony black, Go cyan, and GitHub's colour for Rust. RoadRunner's logo is black too, so it has PHP's purple here.</li></ul></div></section>
 <section><h2>Limitations</h2><ul class="notes">
 <li><b>The averages are geometric means,</b> so each server counts equally.</li>
-<li><b>One run per server.</b> The big gaps are the same on all four; differences of about 10% mean nothing. p99 varies more than p50: it rests on the slowest 1% of the requests.</li>
-<li><b>Don't compare the t3.large with the other servers.</b> It was slower than the smaller t3.small, most likely because its physical host was busy. We did not measure that at the time. Comparing the applications with each other is less affected. Rust was measured there in a separate run a few hours later; Laravel on PHP-FPM, repeated in that run, was within about 5% in the main speed tests. The averages over four servers include this one.</li>
+<li><b>One run per server.</b> The big gaps are similar on all servers; differences of about 10% mean nothing. That holds for requests per second and p50. p99 rests on the slowest 1% of the requests and varies far more, so nothing here is ranked by it.</li>
+<li><b>Don't compare the t3.large with the other servers.</b> It was slower than the smaller t3.small, and we don't know why. The averages and ranges on this page leave it out; its own results are shown per server. Compare the applications there only with each other. Rust was measured there in a separate run a few hours later; Laravel on PHP-FPM, repeated in that run, was within about 5% in the main speed tests.</li>
 <li><b>The t3 servers are burstable,</b> and share their physical machine with others.</li>
 <li><b>FrankenPHP's writes on the m8g.medium (0.9×) come from a default.</b> FrankenPHP is built on Go, which uses one thread per CPU to run code, so here only one. With <code>GOMAXPROCS=4</code> it handled 44–66% more writes in a separate check. The charts show the default.</li>
 <li><b>The database limits the fastest results.</b> On the t3.xlarge, Go and Rust both stopped at about 2,900 searches per second with more than half of the server idle. Writes are limited in the same way.</li>
@@ -350,7 +355,7 @@ def single(s):
 
     def steady_card(x, d):
         bad = [f"{label} {100 * get[a, x]['error_rate']:.1f}%" for a, label in APPS if get[a, x]["errors"]]
-        return f'<div class="card"><div class="head"><h3>{d}</h3>{pill(p99_winners(get, x))}</div><p class="d">{x}</p>{percentiles(get, x)}<p class="say">{"Fast pages that failed: " + ", ".join(bad) + "." if bad else "No fast page failed."}</p></div>'
+        return f'<div class="card"><div class="head"><h3>{d}</h3>{pill(median_winners(get, x))}</div><p class="d">{x}</p>{percentiles(get, x)}<p class="say">{"Fast pages that failed: " + ", ".join(bad) + "." if bad else "No fast page failed."}</p></div>'
     steady = "".join(steady_card(x, d) for x, d in STEADY.items())
 
     def resource(title, text, value, shown):
@@ -369,7 +374,7 @@ def single(s):
                if (slow := get[a, x].get("slow") or {}).get("errors")]
     notes = ""
     if separate:
-        notes = ('<p class="sub"><b>Two things to know about this server.</b> It was slower than the smaller t3.small, most likely because its physical host was busy, so don\'t compare it with the other servers. '
+        notes = ('<p class="sub"><b>Two things to know about this server.</b> It was slower than the smaller t3.small, and we don\'t know why, so don\'t compare it with the other servers. '
                  'And Rust was measured in a separate run a few hours later, in which Laravel on PHP-FPM was within about 5% of the numbers here in the main speed tests.</p>')
     speed = {a: relative(s, a, dict(GROUPS)["Pages"]) for a, _ in APPS}
     title = f"Benchmark results: {s['name']}"
